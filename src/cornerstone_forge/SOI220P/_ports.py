@@ -1,13 +1,13 @@
 """Port specs for the SOI220P PDK technology.
 
 Defines optical port specs for strip and rib waveguides at 1310 nm and 1550 nm, plus
-an electrical DC port spec for heater pads.  Target effective-index (neff) values are
-taken from cspdk (https://github.com/gdsfactory/cspdk).
+an electrical DC port spec for heater pads.
 
 Limits and widths were optimized through a neff convergence study with the local Tidy3D mode
 solver (see ``notebooks/SOI220P/optical_ports_boundery_web.qmd``),
-except for the multimode cross-sections (``*_MM``), whose target neff comes from a mode solve
-of their fundamental TE mode and whose widths have not been optimized yet.
+except for the multimode cross-sections (``*_MM``), whose widths have not been optimized yet.
+The multimode cross-sections set a target neff, from a mode solve of their fundamental TE mode,
+to select that mode among the many the wide waveguides support.
 """
 
 import photonforge as pf
@@ -30,7 +30,6 @@ def _ports(thicknesses: dict | None = None) -> dict:
         limits=(-0.39, 0.61),
         num_modes=2,
         default_radius=10,
-        target_neff=2.52,
         path_profiles=[(0.4, 0, _layer_specs["wg_lf"].layer)],
     )
 
@@ -41,7 +40,6 @@ def _ports(thicknesses: dict | None = None) -> dict:
         num_modes=1,
         polarization="TE",
         default_radius=25,
-        target_neff=2.52,
         path_profiles=[
             (0.4, 0, _layer_specs["wg_lf"].layer),
             (10.4, 0, _layer_specs["rib_slab"].layer),
@@ -54,7 +52,6 @@ def _ports(thicknesses: dict | None = None) -> dict:
         limits=(-0.14, 0.36),
         num_modes=2,
         default_radius=10,
-        target_neff=2.38,
         path_profiles=[(0.45, 0, _layer_specs["wg_lf"].layer)],
     )
 
@@ -65,7 +62,6 @@ def _ports(thicknesses: dict | None = None) -> dict:
         num_modes=1,
         polarization="TE",
         default_radius=25,
-        target_neff=2.38,
         path_profiles=[
             (0.45, 0, _layer_specs["wg_lf"].layer),
             (10.45, 0, _layer_specs["rib_slab"].layer),

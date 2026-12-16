@@ -4,9 +4,10 @@ version = "0.3.1"
 description = "PhotonForge implementation of Cornerstone's silicon photonics PDKs"
 readme = "README.md"
 authors = [
-    { name = "David-GERARD", email = "david.gerard.23@ucl.ac.uk" }
+    {name = "David-GERARD", email = "david.gerard.23@ucl.ac.uk"},
+    {name = "Flexcompute Inc.", email = "info@flexcompute.com"},
 ]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10"
 dependencies = [
     "photonforge>=2.0.0",
     "pyyaml>=6.0",
@@ -74,3 +75,4 @@ convention = "google"
 
 [project.entry-points."photonforge.pdk"]
 "Cornerstone SOI220P" = "cornerstone_forge.SOI220P"
+"Cornerstone SOI220A" = "cornerstone_forge.SOI220A"

@@ -11,8 +11,13 @@ Layer specs (``_layer_specs``):
     https://github.com/cornerstone-uos/cornerstone-pdk/blob/main/SOI220P/layers.lyp
 
 Connections (``_connections``):
-    List of (layer_a, layer_b) tuples that are electrically shorted.  Currently
-    heater filaments (``heater_fil``) and contact pads (``contact_pad``) are connected.
+    List of (layer_a, layer_b) tuples of conductive layers that connect across layer
+    boundaries.  Empty: the only metal is ``contact_pad`` (heater filaments are
+    resistive devices, not conductors).
+
+Design rules (``min_width`` and ``min_spacing`` of the layer specs):
+    Minimum feature width and gap of each layer, in microns, from the Cornerstone DRC deck:
+    https://github.com/cornerstone-uos/cornerstone-pdk/blob/main/SOI220P/drc_rules.lydrc
 
 Thicknesses (``_thicknesses``):
     Physical layer thicknesses in microns.  Sourced from:
@@ -85,6 +90,8 @@ _layer_specs = {
         ),
         color="#cc78ff18",
         pattern=patterns["I6"],
+        min_width=0.2,
+        min_spacing=0.25,
     ),
     "wg_lf": pf.LayerSpec(
         layer=(3, 0),
@@ -94,6 +101,8 @@ _layer_specs = {
         ),
         color="#ff80a818",
         pattern=patterns["I6"],
+        min_width=0.35,
+        min_spacing=0.2,
     ),
     "wg_df": pf.LayerSpec(
         layer=(4, 0),
@@ -103,6 +112,8 @@ _layer_specs = {
         ),
         color="#8183ff18",
         pattern=patterns["I6"],
+        min_width=0.2,
+        min_spacing=0.35,
     ),
     "rib_slab": pf.LayerSpec(
         layer=(5, 0),
@@ -111,6 +122,8 @@ _layer_specs = {
         ),
         color="#80a8ff18",
         pattern=patterns["I6"],
+        min_width=0.25,
+        min_spacing=0.25,
     ),
     "heater_fil": pf.LayerSpec(
         layer=(39, 0),
@@ -119,6 +132,8 @@ _layer_specs = {
         ),
         color="#9580ff18",
         pattern=patterns["I9"],
+        min_width=0.6,
+        min_spacing=5,
     ),
     "contact_pad": pf.LayerSpec(
         layer=(41, 0),
@@ -127,6 +142,9 @@ _layer_specs = {
         ),
         color="#80a8ff18",
         pattern=patterns["I10"],
+        conductive=True,
+        min_width=2,
+        min_spacing=5,
     ),
     "FloorPlan": pf.LayerSpec(
         layer=(99, 0),
@@ -143,6 +161,8 @@ _layer_specs = {
         ),
         color="#8000ff18",
         pattern=patterns["I1"],
+        min_width=0.25,
+        min_spacing=0.25,
     ),
     # Packaging layers for laser and photodiode integration (information only).
     "LD_Trench": pf.LayerSpec(
@@ -205,7 +225,7 @@ _layer_specs = {
 # ELECTRICAL CONNECTIONS
 ###############
 
-_connections = [(_layer_specs["heater_fil"].layer, _layer_specs["contact_pad"].layer)]
+_connections = []
 
 
 ###############

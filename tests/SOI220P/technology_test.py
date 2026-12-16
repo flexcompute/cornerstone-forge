@@ -84,7 +84,6 @@ def test_strip_1310nm_port_spec():
     assert spec.width == pytest.approx(0.7937)
     assert spec.path_profiles[0][0] == pytest.approx(0.4)  # wg_lf (strip core) width
     assert spec.num_modes == 2
-    assert spec.target_neff == pytest.approx(2.52)
 
 
 def test_rib_1310nm_port_spec():
@@ -98,7 +97,6 @@ def test_rib_1310nm_port_spec():
     assert spec.path_profiles[0][0] == pytest.approx(0.4)  # wg_lf (rib core) width
     assert spec.path_profiles[1][0] == pytest.approx(10.4)  # rib_slab width
     assert spec.num_modes == 1
-    assert spec.target_neff == pytest.approx(2.52)
     assert spec.polarization == "TE"
 
 
@@ -112,7 +110,6 @@ def test_strip_1550nm_port_spec():
     assert spec.width == pytest.approx(0.9259)
     assert spec.path_profiles[0][0] == pytest.approx(0.45)  # wg_lf (strip core) width
     assert spec.num_modes == 2
-    assert spec.target_neff == pytest.approx(2.38)
 
 
 def test_rib_1550nm_port_spec():
@@ -126,7 +123,6 @@ def test_rib_1550nm_port_spec():
     assert spec.path_profiles[0][0] == pytest.approx(0.45)  # wg_lf (rib core) width
     assert spec.path_profiles[1][0] == pytest.approx(10.45)  # rib_slab width
     assert spec.num_modes == 1
-    assert spec.target_neff == pytest.approx(2.38)
     assert spec.polarization == "TE"
 
 
@@ -218,15 +214,37 @@ def test_duv_grating_thickness_matches_70nm_etch():
 
 
 # ---------------------------------------------------------------------------
-# Electrical connections
+# Electrical connections and design rules
 # ---------------------------------------------------------------------------
 
 
-def test_heater_contact_pad_connected():
-    """Test that heater filaments and contact pads are electrically connected."""
-    heater_layer = _layer_specs["heater_fil"].layer
-    contact_layer = _layer_specs["contact_pad"].layer
-    assert (heater_layer, contact_layer) in _connections
+def test_only_contact_pads_are_conductive():
+    """Test that contact pads are the only metal and that no layers connect across boundaries.
+
+    Heater filaments are resistive devices, not conductors.
+    """
+    conductive = {name for name, spec in _layer_specs.items() if spec.conductive}
+    assert conductive == {"contact_pad"}
+    assert _connections == []
+
+
+@pytest.mark.parametrize(
+    ("name", "min_width", "min_spacing"),
+    [
+        ("grating_duv", 0.2, 0.25),
+        ("wg_lf", 0.35, 0.2),
+        ("wg_df", 0.2, 0.35),
+        ("rib_slab", 0.25, 0.25),
+        ("heater_fil", 0.6, 5),
+        ("contact_pad", 2, 5),
+        ("Label_Etch_DF", 0.25, 0.25),
+    ],
+)
+def test_design_rules(name, min_width, min_spacing):
+    """Test the minimum width and spacing of each layer against the SOI220P DRC deck."""
+    spec = _layer_specs[name]
+    assert spec.min_width == pytest.approx(min_width)
+    assert spec.min_spacing == pytest.approx(min_spacing)
 
 
 # ---------------------------------------------------------------------------
