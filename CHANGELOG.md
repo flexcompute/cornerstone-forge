@@ -13,6 +13,11 @@ All notable changes to Cornerstone Forge, newest first.
   runs without a Tidy3D API key.
 - Minimum width and spacing of the SOI220P layers, from Cornerstone's SOI220P DRC deck.
 - The notebooks are stored executed, with their results, and a test checks that they are.
+- The `Clad_Open_DF` layer (22/0), which Cornerstone offers for SOI220P as an additional service:
+  the top oxide is removed where it is drawn. Its design rules are those of Cornerstone's SiN
+  PDKs.
+- Monte Carlo random variables for the thickness tolerances of Cornerstone's process overview,
+  uniform within each tolerance.
 
 ### Changed
 
@@ -30,6 +35,10 @@ All notable changes to Cornerstone Forge, newest first.
 - ⚠️ The stack always includes the silicon substrate, and `soi220p()` no longer takes
   `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
   1 µm around the silicon. The port modes are unchanged.
+- ⚠️ The SOI220P stack follows Cornerstone's process overview of 15 December 2026: a 2 µm BOX
+  (was 3 µm), a 1 µm top oxide (was 2 µm) and 0.22 µm heater filaments (was 0.15 µm). Layer
+  descriptions, colors and fill patterns follow Cornerstone's files, and the floorplan layer is
+  `Floorplan` (was `FloorPlan`).
 - ⚠️ The optical port specs use the smallest domains on which their mode has converged, from a
   rewritten convergence study, instead of 0.5 µm vertical domains that clipped the modes. The strip
   port specs are single-mode TE, like the rib specs and the S-parameter data of every cell. In ring
@@ -50,6 +59,8 @@ All notable changes to Cornerstone Forge, newest first.
 
 ### Fixed
 
+- The silicon of the DUV-etched gratings follows the light-field waveguide etch, as the strips do:
+  grating polygons that extend beyond `wg_lf` no longer add silicon there.
 - The floorplan cells are built on the technology they are given (they failed in the LiveViewer)
   and placed at their position (a non-zero position shrank them).
 - The "Testing Variations" updates of the example design notebook selected no component.

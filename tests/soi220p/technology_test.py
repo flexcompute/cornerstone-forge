@@ -91,6 +91,7 @@ def test_only_contact_pads_are_conductive(tech):
         ("rib_slab", 0.25, 0.25),
         ("heater_fil", 0.6, 5),
         ("contact_pad", 2, 5),
+        ("Clad_Open_DF", 20, 20),
         ("Label_Etch_DF", 0.25, 0.25),
     ],
 )
@@ -117,17 +118,72 @@ def test_extrusions_named_and_grouped(tech):
     assert {spec.group for spec in tech.extrusion_specs} == {"Wafer", "Silicon", "Metal", "Heater"}
 
 
-@pytest.mark.parametrize("box", [3.0, 2.0])
-@pytest.mark.parametrize("tox", [2.0, 1.5])
+# Silicon of the strip waveguides: light-field waveguide etch, outside the DUV grating etch
+_STRIP = (pf.MaskSpec((3, 0)) - pf.MaskSpec((4, 0))) * -pf.MaskSpec((6, 0))
+_CLAD_OPEN = pf.MaskSpec((22, 0))
+
+
+def test_default_stack(tech):
+    """Nominal thicknesses of the process overview (15 December 2026)."""
+    extrusions = _extrusions(tech)
+    expected = {
+        "BOX": (-2.0, 0),
+        "Top oxide": (0, 1.0),
+        "Strip": (0, 0.22),
+        "Rib slab": (0, 0.1),
+        "DUV grating": (0, 0.15),
+        "Heater over oxide": (1.0, 1.22),
+        "Contact pad over oxide": (1.0, 1.22),
+    }
+    for name, limits in expected.items():
+        assert tuple(extrusions[name].limits) == pytest.approx(limits), name
+
+
+@pytest.mark.parametrize("box", [2.0, 3.0])
+@pytest.mark.parametrize("tox", [1.0, 2.0])
 def test_wafer_covers_the_component(box, tox):
-    """Substrate, BOX and top oxide cover the whole component, at their thicknesses."""
+    """Substrate and BOX cover the whole component, and the top oxide all but its openings."""
     tech = pdk.soi220p(box_thickness=box, tox_thickness=tox)
     extrusions = _extrusions(tech)
     expected = {"Substrate": (-pf.Z_INF, -box), "BOX": (-box, 0), "Top oxide": (0, tox)}
     for name, limits in expected.items():
-        assert extrusions[name].mask_spec == pf.MaskSpec(), name
         assert tuple(extrusions[name].limits) == pytest.approx(limits), name
+    assert extrusions["Substrate"].mask_spec == pf.MaskSpec()
+    assert extrusions["BOX"].mask_spec == pf.MaskSpec()
+    assert extrusions["Top oxide"].mask_spec == -_CLAD_OPEN
     assert tech.extrusion_specs[:3] == [extrusions[name] for name in expected]
+
+
+def test_cladding_opening(tech):
+    """Clad_Open_DF removes the top oxide, including its conformal steps over silicon."""
+    assert tech.layers["Clad_Open_DF"].layer == (22, 0)
+    extrusions = _extrusions(tech)
+    assert extrusions["Top oxide"].mask_spec == -_CLAD_OPEN
+    assert extrusions["Top oxide over strip"].mask_spec == _STRIP * -_CLAD_OPEN
+
+
+def test_silicon_masks(tech):
+    """Silicon remains where the light-field waveguide etch protects it, DUV gratings included."""
+    extrusions = _extrusions(tech)
+    grating = (pf.MaskSpec((3, 0)) - pf.MaskSpec((4, 0))) * pf.MaskSpec((6, 0))
+    assert extrusions["Strip"].mask_spec == _STRIP
+    assert extrusions["DUV grating"].mask_spec == grating
+
+
+def test_tolerances(tech):
+    """Thickness tolerances of the process overview are uniform random variables."""
+    ranges = {v.name: v.value_spec["value_range"] for v in tech.random_variables}
+    expected = {
+        "waveguide_thickness": (0.2, 0.24),
+        "rib_slab_thickness": (0.08, 0.12),
+        "duv_gratings_thickness": (0.14, 0.16),
+        "tox_thickness": (0.9, 1.1),
+        "heater_fil_thickness": (0.21, 0.23),
+        "contact_pad_thickness": (0.21, 0.23),
+    }
+    assert ranges.keys() == expected.keys()
+    for name, value_range in expected.items():
+        assert tuple(ranges[name]) == pytest.approx(value_range), name
 
 
 def test_silicon_thicknesses(tech):

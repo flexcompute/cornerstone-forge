@@ -26,12 +26,12 @@ def floorplan(
     if technology is None:
         technology = pf.config.default_technology
 
-    if "FloorPlan" not in technology.layers:
-        raise ValueError("FloorPlan layer not found in technology layers.")
+    if "Floorplan" not in technology.layers:
+        raise ValueError("Floorplan layer not found in technology layers.")
 
     c = pf.Component(technology=technology)
     c.add(
-        "FloorPlan",
+        "Floorplan",
         pf.Rectangle(position, (position[0] + x_width_mm * 1000, position[1] + y_width_mm * 1000)),
     )
     return c
