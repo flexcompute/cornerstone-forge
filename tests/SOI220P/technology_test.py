@@ -40,6 +40,7 @@ def test_technology_loaded_in_liveviewer():
 
     result = live_viewer_pdks.load(pdk_info)
     assert "error" not in result, result.get("error")
+    assert not result["failed"], f"cells that fail to load in the LiveViewer: {result['failed']}"
     assert result["technology"] == soi220p_pdk().name
 
 

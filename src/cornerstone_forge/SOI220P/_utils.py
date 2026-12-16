@@ -15,7 +15,7 @@ _DATA_DIR = pathlib.Path(__file__).parent / "data" / "sparams"
 _SPARAM_COL_RE = _re.compile(r"^s_(\d+)@TE0_(\d+)@TE0_(re|im)$")
 
 
-def _import_component_with_ports(component_name: str, tech: pf.Technology) -> pf.Component:
+def _import_component_with_ports(component_name: str, technology: pf.Technology) -> pf.Component:
     """Import a PDK component from its GDS file and attach its ports from the YAML spec.
 
     Looks for ``<component_name>.gds`` and ``<component_name>.yaml`` in the
@@ -33,7 +33,7 @@ def _import_component_with_ports(component_name: str, tech: pf.Technology) -> pf
         component_name: Name of the component, matching the GDS cell name and
             the stem of the ``.gds`` / ``.yaml`` files (e.g.
             ``"SOI220_1310nm_TE_rib_1x2_MMI"``).
-        tech: The technology to use for loading the GDS and interpreting the port specs.
+        technology: The technology to use for loading the GDS and interpreting the port specs.
 
     Returns:
         The loaded component with optical, electrical, and fiber ports attached.
@@ -51,7 +51,7 @@ def _import_component_with_ports(component_name: str, tech: pf.Technology) -> pf
     if not gds_path.exists():
         raise FileNotFoundError(f"GDS file not found: {gds_path}")
 
-    components = pf.load_layout(str(gds_path), technology=tech)
+    components = pf.load_layout(str(gds_path), technology=technology)
     component = components[component_name]
 
     if not yaml_path.exists():
@@ -83,7 +83,7 @@ def _import_component_with_ports(component_name: str, tech: pf.Technology) -> pf
             port = pf.Port(
                 center=port_def["center"],
                 input_direction=input_direction,
-                spec=tech.ports[port_def["cross_section"]],
+                spec=technology.ports[port_def["cross_section"]],
             )
             prefix = "E" if port_def.get("port_type") == "electrical_dc" else "P"
             component.add_port(port, f"{prefix}{port_def['name'][1:]}")

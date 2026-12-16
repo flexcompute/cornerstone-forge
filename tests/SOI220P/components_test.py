@@ -310,3 +310,30 @@ def test_component_layers_in_technology(tech):
         c = pdk.component(name, technology=tech)
         missing = c.layers(include_dependencies=True) - tech_layers
         assert not missing, f"{name} uses layers missing from the technology: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# Floorplans
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("position", [(0.0, 0.0), (100.0, -250.0)])
+def test_floorplan_size_and_position(tech, position):
+    """Test that a floorplan has the requested size, with its corner at the requested position."""
+    c = pdk.components["floorplan"](
+        x_width_mm=5.5, y_width_mm=4.9, position=position, technology=tech
+    )
+    (x0, y0), (x1, y1) = c.bounds()
+    assert (x0, y0) == pytest.approx(position)
+    assert (x1 - x0, y1 - y0) == pytest.approx((5500.0, 4900.0))
+
+
+def test_floorplan_uses_given_technology(tech):
+    """Test that a floorplan is built on the technology it is given, not the default one."""
+    saved = pf.config.default_technology
+    pf.config.default_technology = pf.basic_technology()
+    try:
+        c = pdk.component("floorplan_5_5mm_x_4_9mm", technology=tech)
+    finally:
+        pf.config.default_technology = saved
+    assert c.technology.name == tech.name
