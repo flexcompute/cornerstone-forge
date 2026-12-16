@@ -48,8 +48,20 @@ PORT_SYMMETRIES = {
     "GratingCoupler1D": [],
 }
 
+# Symmetry of the Tidy3D simulations of each cell type. The grating couplers are symmetric about
+# y = 0 and carry the fundamental TE mode, whose Ey is even: their tangential electric field is
+# odd, so the plane is a PEC (-1) symmetry.
+SIMULATION_SYMMETRY = {"GratingCoupler1D": (0, -1, 0)}
+
 # Waist radius of the fiber mode (SMF-28) by wavelength in nm
 FIBER_WAIST = {1310: 4.6, 1550: 5.2}
+
+# Cornerstone places each fiber port at the edge of its grating, on the waveguide side. The beam
+# couples best further into the grating: these offsets (µm, against the input direction) maximize
+# the coupling into the waveguide in a 2D (x-z) FDTD sweep of the beam position, confirmed in 3D.
+# Gratings are identified by fiber wavelength (nm) and the port width of Cornerstone's data
+# (10 µm for the uniform gratings, 12.466 µm for the apodized focusing grating).
+FIBER_PORT_OFFSET = {(1550, 10.0): 4.35, (1310, 10.0): 3.2, (1550, 12.466): 6.9}
 
 # Polarization angle of the Gaussian beam for a TE grating: electric field perpendicular to the
 # plane of incidence
@@ -75,6 +87,7 @@ Each cell has:
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
 - ``port_symmetries``: port symmetries of its Tidy3D model, or ``None`` for no Tidy3D model;
+- ``symmetry``: symmetry of its Tidy3D simulations;
 - ``s_matrix``: the port order of its S-parameter data in ``library/<cell>.npz``, or ``None``.
 """
 
@@ -150,7 +163,13 @@ def convert_cell(path):
                 clean(math.sin(angle) * math.sin(direction)),
                 clean(-math.cos(angle)),
             )
-            waist = FIBER_WAIST[port["fibre_modes"][0]["wavelength"]]
+            wavelength = port["fibre_modes"][0]["wavelength"]
+            waist = FIBER_WAIST[wavelength]
+            offset = FIBER_PORT_OFFSET[(wavelength, port["width"])]
+            center = tuple(
+                clean(x - offset * v)
+                for x, v in zip(center, (math.cos(direction), math.sin(direction)), strict=True)
+            )
             name = f"FP{port['name']}"
             gaussian_ports.append((center, input_vector, waist, TE_POLARIZATION_ANGLE, name))
         elif port["port_type"] == "electrical_dc":
@@ -180,6 +199,7 @@ def convert_cell(path):
         "terminals": terminals,
         "gaussian_ports": gaussian_ports,
         "port_symmetries": PORT_SYMMETRIES.get(data["component_type"]),
+        "symmetry": SIMULATION_SYMMETRY.get(data["component_type"], (0, 0, 0)),
         "s_matrix": s_matrix,
     }
 

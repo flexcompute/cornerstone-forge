@@ -30,8 +30,12 @@ All notable changes to Cornerstone Forge, newest first.
   `floorplan_11_47mm_x_4_9mm`. The cells' ports and models come from a table generated from
   Cornerstone's cell data, which is no longer shipped, so pyyaml is no longer needed.
 - ⚠️ The fiber ports of the grating couplers are Gaussian beams in the top oxide (SMF-28 waist,
-  Cornerstone's 6.9° coupling angle), and the gratings have a Tidy3D model. The strip gratings
-  keep Cornerstone's data as their active model.
+  Cornerstone's 6.9° coupling angle), centered where they couple best: 4.35 µm (1550 nm), 3.2 µm
+  (1310 nm) or 6.9 µm (apodized focusing grating) into the grating from Cornerstone's ports, which
+  mark its edge and lose about 3 dB. The gratings have a Tidy3D model, with their TE symmetry
+  about y = 0 and a domain that includes the substrate and the air above the top oxide; without
+  them, the coupling efficiency is 1.2 to 1.5 dB low. The strip gratings keep Cornerstone's data
+  as their active model.
 - ⚠️ The stack always includes the silicon substrate, and `soi220p()` no longer takes
   `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
   1 µm around the silicon. The port modes are unchanged.

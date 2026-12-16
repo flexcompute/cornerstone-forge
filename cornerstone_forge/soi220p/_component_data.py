@@ -12,6 +12,7 @@ Each cell has:
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
 - ``port_symmetries``: port symmetries of its Tidy3D model, or ``None`` for no Tidy3D model;
+- ``symmetry``: symmetry of its Tidy3D simulations;
 - ``s_matrix``: the port order of its S-parameter data in ``library/<cell>.npz``, or ``None``.
 """
 
@@ -112,40 +113,41 @@ _component_data = {
             ((41, 0), [(4310, -2400), (4460, -2200)], "E62"),
         ],
         "gaussian_ports": [
-            ((-5273.342, 1875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
-            ((-5273.342, 1625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
-            ((-5273.342, 1375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
-            ((-5273.342, 1125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_4"),
-            ((-5273.342, 875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_5"),
-            ((-5273.342, 625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_6"),
-            ((-5273.342, 375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_7"),
-            ((-5273.342, 125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_8"),
-            ((-5273.342, -125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_9"),
-            ((-5273.342, -375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_10"),
-            ((-5273.342, -625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_11"),
-            ((-5273.342, -875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_12"),
-            ((-5273.342, -1125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_13"),
-            ((-5273.342, -1375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_14"),
-            ((-5273.342, -1625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_15"),
-            ((-5273.342, -1875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_16"),
-            ((5273.342, 1875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_17"),
-            ((5273.342, 1625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_18"),
-            ((5273.342, 1375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_19"),
-            ((5273.342, 1125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_20"),
-            ((5273.342, 875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_21"),
-            ((5273.342, 625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_22"),
-            ((5273.342, 375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_23"),
-            ((5273.342, 125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_24"),
-            ((5273.342, -125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_25"),
-            ((5273.342, -375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_26"),
-            ((5273.342, -625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_27"),
-            ((5273.342, -875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_28"),
-            ((5273.342, -1125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_29"),
-            ((5273.342, -1375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_30"),
-            ((5273.342, -1625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_31"),
-            ((5273.342, -1875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_32"),
+            ((-5277.692, 1875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
+            ((-5277.692, 1625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
+            ((-5277.692, 1375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
+            ((-5277.692, 1125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_4"),
+            ((-5277.692, 875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_5"),
+            ((-5277.692, 625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_6"),
+            ((-5277.692, 375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_7"),
+            ((-5277.692, 125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_8"),
+            ((-5277.692, -125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_9"),
+            ((-5277.692, -375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_10"),
+            ((-5277.692, -625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_11"),
+            ((-5277.692, -875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_12"),
+            ((-5277.692, -1125), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_13"),
+            ((-5277.692, -1375), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_14"),
+            ((-5277.692, -1625), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_15"),
+            ((-5277.692, -1875), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_16"),
+            ((5277.692, 1875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_17"),
+            ((5277.692, 1625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_18"),
+            ((5277.692, 1375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_19"),
+            ((5277.692, 1125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_20"),
+            ((5277.692, 875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_21"),
+            ((5277.692, 625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_22"),
+            ((5277.692, 375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_23"),
+            ((5277.692, 125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_24"),
+            ((5277.692, -125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_25"),
+            ((5277.692, -375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_26"),
+            ((5277.692, -625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_27"),
+            ((5277.692, -875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_28"),
+            ((5277.692, -1125), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_29"),
+            ((5277.692, -1375), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_30"),
+            ((5277.692, -1625), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_31"),
+            ((5277.692, -1875), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_32"),
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "Heater": {
@@ -156,6 +158,7 @@ _component_data = {
         ],
         "gaussian_ports": [],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_1x2_MMI": {
@@ -167,6 +170,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_2x2_MMI": {
@@ -179,6 +183,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_90deg_bend": {
@@ -186,15 +191,17 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2"],
     },
     "SOI220_1310nm_TE_rib_GC": {
         "ports": [((0, 0), 180, "rib_1310nm_TE", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-356.875, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
+            ((-360.075, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
         ],
         "port_symmetries": [],
+        "symmetry": (0, -1, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_crossing": {
@@ -207,6 +214,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_waveguide": {
@@ -214,6 +222,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_1x2_MMI": {
@@ -225,6 +234,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_1x2_Ysplitter": {
@@ -236,6 +246,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_2x2_MMI": {
@@ -248,6 +259,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_90deg_bend": {
@@ -255,15 +267,17 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2"],
     },
     "SOI220_1310nm_TE_strip_GC": {
         "ports": [((0, 0), 180, "strip_1310nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-351.875, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
+            ((-355.075, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
         ],
         "port_symmetries": [],
+        "symmetry": (0, -1, 0),
         "s_matrix": ["P1", "FPvertical_1"],
     },
     "SOI220_1310nm_TE_strip_crossing": {
@@ -276,6 +290,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2", "P3", "P4"],
     },
     "SOI220_1310nm_TE_strip_waveguide": {
@@ -283,6 +298,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib2strip_taper": {
@@ -290,6 +306,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_1x2_MMI": {
@@ -301,6 +318,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_2x2_MMI": {
@@ -313,6 +331,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_90deg_bend": {
@@ -320,15 +339,17 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2"],
     },
     "SOI220_1550nm_TE_rib_GC": {
         "ports": [((0, 0), 180, "rib_1550nm_TE", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-355.342, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-359.692, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": [],
+        "symmetry": (0, -1, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_MM2SM_taper": {
@@ -336,6 +357,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_MZI": {
@@ -345,11 +367,12 @@ _component_data = {
             ((41, 0), [(42.05, 147.57), (242.05, 247.57)], "E2"),
         ],
         "gaussian_ports": [
-            ((440.342, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
-            ((71.658, -63.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
-            ((71.658, -113.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
+            ((444.692, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
+            ((67.308, -63.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
+            ((67.308, -113.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_crossing": {
@@ -362,6 +385,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_waveguide": {
@@ -369,6 +393,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_1x2_MMI": {
@@ -380,6 +405,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_1x2_Ysplitter": {
@@ -391,6 +417,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_2x2_MMI": {
@@ -403,6 +430,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_90deg_bend": {
@@ -410,15 +438,17 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2"],
     },
     "SOI220_1550nm_TE_strip_GC": {
         "ports": [((0, 0), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-350.342, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-354.692, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": [],
+        "symmetry": (0, -1, 0),
         "s_matrix": ["P1", "FPvertical_1"],
     },
     "SOI220_1550nm_TE_strip_MM2SM_taper": {
@@ -426,6 +456,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_MZI": {
@@ -435,20 +466,22 @@ _component_data = {
             ((41, 0), [(31.35, 147.57), (231.35, 247.57)], "E2"),
         ],
         "gaussian_ports": [
-            ((430.342, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
-            ((61.658, -63.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
-            ((61.658, -113.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
+            ((434.692, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
+            ((57.308, -63.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_2"),
+            ((57.308, -113.5), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_3"),
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0": {
         "ports": [((0, 0), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-24.098, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-30.998, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": [],
+        "symmetry": (0, -1, 0),
         "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_crossing": {
@@ -461,6 +494,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
+        "symmetry": (0, 0, 0),
         "s_matrix": ["P1", "P2", "P3", "P4"],
     },
     "SOI220_1550nm_TE_strip_waveguide": {
@@ -468,6 +502,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated": {
@@ -475,24 +510,27 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated_or_GC": {
         "ports": [((-3456.39, 0), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-3959.098, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-3965.998, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated_with_GC": {
         "ports": [((-3456.39, 1.57), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-3612.288, 800), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-3619.188, 800), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated": {
@@ -500,24 +538,27 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated_or_GC": {
         "ports": [((-471.39, 0), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-974.098, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-980.998, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated_with_GC": {
         "ports": [((-471.39, 1.57), 180, "strip_1550nm", "P1")],
         "terminals": [],
         "gaussian_ports": [
-            ((-627.288, 800), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
+            ((-634.188, 800), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_PD_FCI300B1_Integrated": {
@@ -525,6 +566,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
     "SOI220_PD_FCI300B1_Plain": {
@@ -532,6 +574,7 @@ _component_data = {
         "terminals": [],
         "gaussian_ports": [],
         "port_symmetries": None,
+        "symmetry": (0, 0, 0),
         "s_matrix": None,
     },
 }

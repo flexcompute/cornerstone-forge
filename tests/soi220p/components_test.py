@@ -190,6 +190,39 @@ def test_fiber_ports(tox):
     assert port.polarization_angle == pytest.approx(90)
 
 
+@pytest.mark.parametrize(
+    ("name", "x"),
+    [
+        # Cornerstone's port, at the grating edge, moved into the grating for maximum coupling
+        ("SOI220_1550nm_TE_strip_GC", -350.342 - 4.35),
+        ("SOI220_1550nm_TE_rib_GC", -355.342 - 4.35),
+        ("SOI220_1310nm_TE_strip_GC", -351.875 - 3.2),
+        ("SOI220_1310nm_TE_rib_GC", -356.875 - 3.2),
+        ("SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0", -24.098 - 6.9),
+    ],
+)
+def test_fiber_port_positions(cells, name, x):
+    """Fiber ports are centered where the beam couples best, inside the grating."""
+    port = cells[name].ports["FPvertical_1"]
+    assert tuple(port.center[:2]) == pytest.approx((x, 0))
+    teeth = cells[name].get_structures((6, 0), depth=-1)
+    assert min(t.bounds()[0][0] for t in teeth) < x < max(t.bounds()[1][0] for t in teeth)
+
+
+@pytest.mark.parametrize("box", [2.0, 3.0])
+def test_grating_models(box):
+    """Grating models use the TE symmetry about y = 0 and include the substrate and the air."""
+    tech = pdk.soi220p(box_thickness=box)
+    for name in _names("_GC"):
+        if name.startswith(("SOI220_Full", "SOI220_Half")):
+            continue
+        model = pdk.component(name, technology=tech).models["Tidy3D"]
+        assert tuple(model.parametric_kwargs["symmetry"]) == (0, -1, 0), name
+        (_, _, z_min), (_, _, z_max) = model.parametric_kwargs["bounds"]
+        assert z_min == pytest.approx(-box - 1.0), name
+        assert z_max == pytest.approx(0.22 + 1.0 + 1.0), name
+
+
 def test_apodized_grating(cells, tech):
     """Ports and layers of the apodized focusing grating coupler."""
     c = cells["SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0"]
