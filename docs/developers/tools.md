@@ -14,7 +14,7 @@ the package metadata, dependencies and tool configuration.
 ```
 cornerstone-forge/              ← project root (pyproject.toml)
 └── cornerstone_forge/
-    └── SOI220P/                ← PDK subpackage
+    └── soi220p/                ← PDK subpackage
 ```
 
 Tool dependencies are grouped in optional extras:
@@ -83,12 +83,12 @@ ruff format --check . # check formatting without writing
 ## pytest
 
 [pytest](https://docs.pytest.org/) is the test runner. Tests live in `tests/`, with one directory
-per PDK subpackage (e.g. `tests/SOI220P/`). `tests/conftest.py` (the simulation opt-in below) and
+per PDK subpackage (e.g. `tests/soi220p/`). `tests/conftest.py` (the simulation opt-in below) and
 `tests/notebooks_test.py` apply to the whole repository.
 
 ```bash
 pytest                         # run all tests
-pytest tests/SOI220P/          # run one PDK's tests
+pytest tests/soi220p/          # run one PDK's tests
 pytest -v                      # verbose output
 ```
 

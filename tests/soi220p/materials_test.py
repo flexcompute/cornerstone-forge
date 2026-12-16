@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import tidy3d as td
 
-from cornerstone_forge.SOI220P.technology import _si, _sio2
+from cornerstone_forge.soi220p.technology import _si, _sio2
 
 MATERIAL_DATA_DIR = Path(__file__).parents[2] / "tools" / "SOI220P" / "material_data"
 WAVELENGTH_RANGE_UM = (1.20036, 1.696618164)

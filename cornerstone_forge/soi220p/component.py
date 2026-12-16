@@ -41,7 +41,7 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
                 2,
             )
 
-    library = files("cornerstone_forge.SOI220P") / "library"
+    library = files("cornerstone_forge.soi220p") / "library"
     with as_file(library / f"{cell_name}.gds") as path:
         c = pf.load_layout(path, technology=technology, cell_names=[cell_name])[cell_name]
 

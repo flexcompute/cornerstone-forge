@@ -12,7 +12,7 @@ The `cornerstone-forge` package has one subpackage per Cornerstone technology. E
 
 | Subpackage | Technology | Bands | Status |
 |------------|-----------|-------|--------|
-| `cornerstone_forge.SOI220P` | SOI 220 nm — passive, with heaters | O-band (1310 nm), C-band (1550 nm) | Available |
+| `cornerstone_forge.soi220p` | SOI 220 nm — passive, with heaters | O-band (1310 nm), C-band (1550 nm) | Available |
 
 Cornerstone's other platforms (SOI220A, SOI340, SOI500, SiN200, SiN300, suspended Si and
 Ge-on-Si) are not available yet.
@@ -37,7 +37,7 @@ below.
 
 ```python
 import photonforge as pf
-from cornerstone_forge import SOI220P as pdk
+from cornerstone_forge import soi220p as pdk
 
 # Register the technology globally
 pf.config.default_technology = pdk.soi220p()
@@ -123,9 +123,9 @@ cornerstone-forge/
 │   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
 ├── .github/workflows/              # CI: tests, documentation website, PyPI releases
 ├── cornerstone_forge/
-│   └── SOI220P/                    # SOI 220 nm passive PDK
+│   └── soi220p/                    # SOI 220 nm passive PDK
 ├── tests/                          # conftest.py: opt-in cloud simulations
-│   └── SOI220P/
+│   └── soi220p/
 └── tools/
     └── SOI220P/                    # Dev-only scripts, tools and source data (not shipped)
 ```

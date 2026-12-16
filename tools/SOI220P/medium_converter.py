@@ -6,7 +6,7 @@ nm) is fitted with a pole-residue model of up to 3 poles, using Tidy3D's
 error must be below 1e-5.
 
 Run this script from the repository root and paste the printed media into
-``cornerstone_forge/SOI220P/technology.py``::
+``cornerstone_forge/soi220p/technology.py``::
 
     python tools/SOI220P/medium_converter.py
 """

@@ -8,8 +8,8 @@ import numpy as np
 import photonforge as pf
 import pytest
 
-from cornerstone_forge import SOI220P as pdk
-from cornerstone_forge.SOI220P.technology import _si, _sio2
+from cornerstone_forge import soi220p as pdk
+from cornerstone_forge.soi220p.technology import _si, _sio2
 
 pytestmark = pytest.mark.simulation
 

@@ -59,14 +59,14 @@ docs = [
 ]
 
 [project.entry-points."photonforge.pdk"]
-"Cornerstone SOI220P" = "cornerstone_forge.SOI220P"
+"Cornerstone SOI220P" = "cornerstone_forge.soi220p"
 
 [tool.setuptools.packages.find]
 include = ["cornerstone_forge*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
-"cornerstone_forge.SOI220P" = ["library/*.gds", "library/*.npz"]
+"cornerstone_forge.soi220p" = ["library/*.gds", "library/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

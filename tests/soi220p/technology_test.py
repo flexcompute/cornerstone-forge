@@ -4,7 +4,7 @@ import photonforge as pf
 import pytest
 from photonforge._live_viewer import pdks as live_viewer_pdks
 
-from cornerstone_forge import SOI220P as pdk
+from cornerstone_forge import soi220p as pdk
 
 
 @pytest.fixture(scope="module")

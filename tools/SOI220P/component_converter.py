@@ -3,11 +3,11 @@
 Cornerstone describes the ports of each cell of its PDK in a YAML file, and gives the S
 parameters of some cells in a CSV file. This script reads both from ``cell_data/`` and writes:
 
-- ``cornerstone_forge/SOI220P/_component_data.py``: the ports of every cell, the port
+- ``cornerstone_forge/soi220p/_component_data.py``: the ports of every cell, the port
   symmetries of its Tidy3D model, and the port order of its S-parameter data;
-- ``cornerstone_forge/SOI220P/library/<cell>.npz``: the S parameters of the cells with data.
+- ``cornerstone_forge/soi220p/library/<cell>.npz``: the S parameters of the cells with data.
 
-The GDS file of each cell is ``cornerstone_forge/SOI220P/library/<cell>.gds``. Run from the
+The GDS file of each cell is ``cornerstone_forge/soi220p/library/<cell>.gds``. Run from the
 repository root after updating the cell data::
 
     python tools/SOI220P/component_converter.py
@@ -26,7 +26,7 @@ import yaml
 C_0 = 299792458000000.0  # speed of light in μm/s, as pf.C_0
 
 CELL_DATA_DIR = Path(__file__).parent / "cell_data"
-PACKAGE_DIR = Path(__file__).parents[2] / "cornerstone_forge" / "SOI220P"
+PACKAGE_DIR = Path(__file__).parents[2] / "cornerstone_forge" / "soi220p"
 LIBRARY_DIR = PACKAGE_DIR / "library"
 OUTPUT_FILE = PACKAGE_DIR / "_component_data.py"
 

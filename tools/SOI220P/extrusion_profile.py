@@ -2,7 +2,7 @@
 
 from matplotlib import pyplot
 
-from cornerstone_forge import SOI220P
+from cornerstone_forge import soi220p
 
-SOI220P.plot_cross_section()
+soi220p.plot_cross_section()
 pyplot.show()

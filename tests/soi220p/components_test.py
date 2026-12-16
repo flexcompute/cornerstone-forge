@@ -6,10 +6,10 @@ from importlib.resources import files
 import photonforge as pf
 import pytest
 
-from cornerstone_forge import SOI220P as pdk
-from cornerstone_forge.SOI220P._component_data import _component_data
+from cornerstone_forge import soi220p as pdk
+from cornerstone_forge.soi220p._component_data import _component_data
 
-LIBRARY = files("cornerstone_forge.SOI220P") / "library"
+LIBRARY = files("cornerstone_forge.soi220p") / "library"
 
 
 @pytest.fixture(scope="module")

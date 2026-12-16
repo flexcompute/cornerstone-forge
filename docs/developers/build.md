@@ -12,7 +12,7 @@ environment from [Contributor Installation](installation.md) is active.
 pytest
 
 # Single PDK
-pytest tests/SOI220P/
+pytest tests/soi220p/
 
 # Verbose with test names
 pytest -v
@@ -130,18 +130,18 @@ by hand (`workflow_dispatch`) builds and checks without uploading.
 
 Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerstone-forge` package.
 
-1. Create the subpackage, following the structure of `SOI220P`, which is the structure of the
+1. Create the subpackage, following the structure of `soi220p`, which is the structure of the
    other PhotonForge PDKs:
 
     ```
-    cornerstone_forge/<technology>/
+    cornerstone_forge/<package>/
     ├── __init__.py          ← public API: technology, component, component_names, ...
     ├── technology.py        ← media, layers, masks, extrusions and port specs, in one function
     ├── component.py         ← component(cell_name): any cell of the library
     ├── _component_data.py   ← ports and models of each cell (generated)
     ├── floorplan.py         ← parametric cells, if any
     └── library/             ← foundry GDS cells and S-parameter data (.npz)
-    tools/<technology>/
+    tools/<platform>/
     ├── component_converter.py  ← foundry cell data → _component_data.py and library/*.npz
     ├── medium_converter.py     ← fits the media to the foundry data; prints them for technology.py
     ├── extrusion_profile.py    ← shows plot_cross_section()
@@ -149,23 +149,27 @@ Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerston
     └── cell_data/              ← foundry port descriptions (YAML) and S parameters (CSV)
     ```
 
-    Users then import it with `from cornerstone_forge import <technology>`. The technology
-    function is named after the platform (`soi220p`) and takes keyword arguments only.
+    The subpackage, `<package>`, is the platform name in lower case, as Python packages are
+    named (`soi220p` for SOI220P); its tests follow it (`tests/<package>/`). Folders that are not
+    Python packages (`tools/`, `docs/notebooks/` and `docs/pdks/`) use Cornerstone's name of the
+    platform, `<platform>`. Users import the PDK with `from cornerstone_forge import <package>`.
+    The technology function is named after the platform too (`soi220p`) and takes keyword
+    arguments only.
 
 2. Declare it in `pyproject.toml`:
     - an entry point under `[project.entry-points."photonforge.pdk"]`, named
-      `"Cornerstone <technology>"`, so that PhotonForge's LiveViewer lists it;
+      `"Cornerstone <platform>"`, so that PhotonForge's LiveViewer lists it;
     - its `library/` files under `[tool.setuptools.package-data]`. setuptools only ships the
       non-Python files listed there.
 
-3. Add its tests under `tests/<technology>/`. Test module names may repeat those of other PDKs
+3. Add its tests under `tests/<package>/`. Test module names may repeat those of other PDKs
    (e.g. `technology_test.py`) because pytest runs in `importlib` import mode.
 
 4. Put example notebooks (executed Jupyter `.ipynb` files, see [Notebooks](notebooks.md)) under
-   `docs/notebooks/<technology>/`, and any development-only scripts, tools or source data (not
-   shipped in the wheel) under `tools/<technology>/`.
+   `docs/notebooks/<platform>/`, and any development-only scripts, tools or source data (not
+   shipped in the wheel) under `tools/<platform>/`.
 
-5. Add a reference page at `docs/pdks/<technology>.md` (or an executed `.ipynb`, as for SOI220P),
+5. Add a reference page at `docs/pdks/<platform>.md` (or an executed `.ipynb`, as for SOI220P),
    and add it and the notebooks to the `nav` of `mkdocs.yml`.
 
 6. Add it to the PDK table of the README, and note it in `CHANGELOG.md`.

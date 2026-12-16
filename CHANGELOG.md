@@ -16,7 +16,8 @@ All notable changes to Cornerstone Forge, newest first.
 
 ### Changed
 
-- ⚠️ SOI220P has the structure of the other PhotonForge PDKs. `soi220p()` replaces `soi220p_pdk()`
+- ⚠️ The SOI220P subpackage is `cornerstone_forge.soi220p`, in lower case as Python packages are,
+  and has the structure of the other PhotonForge PDKs. `soi220p()` replaces `soi220p_pdk()`
   and takes keyword arguments only; its technology is "Cornerstone SOI220P", version 1.2.0
   (Cornerstone's PDK release). Cells load with `component(cell_name, technology)`, listed in
   `component_names`: the per-cell functions, the `components` dict and the per-band name lists
