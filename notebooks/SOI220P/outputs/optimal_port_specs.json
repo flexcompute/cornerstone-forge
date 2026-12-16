@@ -1,22 +1,32 @@
 {
-  "strip_1550nm": {
-    "limits_zmin": -0.14,
-    "limits_zmax": 0.36,
-    "width": 0.925875
-  },
   "strip_1310nm": {
-    "limits_zmin": -0.14,
-    "limits_zmax": 0.36,
-    "width": 0.793701
+    "limits_zmin": -0.265,
+    "limits_zmax": 0.485,
+    "width": 0.8
   },
   "rib_1310nm_TE": {
-    "limits_zmin": -0.14,
-    "limits_zmax": 0.36,
-    "width": 1.299939
+    "limits_zmin": -0.265,
+    "limits_zmax": 0.485,
+    "width": 1.0
+  },
+  "strip_1550nm": {
+    "limits_zmin": -0.39,
+    "limits_zmax": 0.61,
+    "width": 1.0
   },
   "rib_1550nm_TE": {
-    "limits_zmin": -0.14,
-    "limits_zmax": 0.36,
-    "width": 1.299939
+    "limits_zmin": -0.39,
+    "limits_zmax": 0.61,
+    "width": 1.5
+  },
+  "strip_1550nm_MM": {
+    "limits_zmin": -0.39,
+    "limits_zmax": 0.61,
+    "width": 10.5
+  },
+  "rib_1550nm_MM": {
+    "limits_zmin": -0.39,
+    "limits_zmax": 0.61,
+    "width": 11.0
   }
 }

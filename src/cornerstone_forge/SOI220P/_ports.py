@@ -1,11 +1,16 @@
 """Port specs for the SOI220P PDK technology.
 
 Defines optical port specs for strip and rib waveguides at 1310 nm and 1550 nm, plus
-an electrical DC port spec for heater pads.
+an electrical DC port spec for heater pads. The optical port specs carry the fundamental TE mode
+only, like the PDK cells and their S-parameter data.
 
-Limits and widths were optimized through a neff convergence study with the local Tidy3D mode
-solver (see ``notebooks/SOI220P/optical_ports_boundary_web.ipynb``),
-except for the multimode cross-sections (``*_MM``), whose widths have not been optimized yet.
+The limits (centred on the Si core) and widths of the optical port specs are the smallest
+domains on which every mode of the spec has converged: its effective index is within 1e-3 of the
+one solved on a 4 um reference domain, and its field decays at the domain boundaries (less than
+1% of its energy on the edges, Tidy3D's own check). They come from a convergence study with the
+local Tidy3D mode solver (see ``notebooks/SOI220P/optical_ports_boundary_web.ipynb``), exported to
+``notebooks/SOI220P/outputs/optimal_port_specs.json``.
+
 The multimode cross-sections set a target neff, from a mode solve of their fundamental TE mode,
 to select that mode among the many the wide waveguides support.
 """
@@ -25,18 +30,19 @@ def _ports(thicknesses: dict | None = None) -> dict:
     port_specs = {}
 
     port_specs["strip_1310nm"] = pf.PortSpec(
-        description="Strip waveguide port, TE and TM polarization at 1310nm.",
-        width=0.7937,
-        limits=(-0.39, 0.61),
-        num_modes=2,
+        description="Strip waveguide port, single mode at 1310nm, TE polarization.",
+        width=0.8,
+        limits=(-0.265, 0.485),
+        num_modes=1,
+        polarization="TE",
         default_radius=10,
         path_profiles=[(0.4, 0, _layer_specs["wg_lf"].layer)],
     )
 
     port_specs["rib_1310nm_TE"] = pf.PortSpec(
         description="Rib waveguide port, single mode at 1310nm, TE polarization.",
-        width=1.2999,
-        limits=(-0.14, 0.36),
+        width=1.0,
+        limits=(-0.265, 0.485),
         num_modes=1,
         polarization="TE",
         default_radius=25,
@@ -47,18 +53,19 @@ def _ports(thicknesses: dict | None = None) -> dict:
     )
 
     port_specs["strip_1550nm"] = pf.PortSpec(
-        description="Strip waveguide port, TE and TM polarization at 1550nm.",
-        width=0.9259,
-        limits=(-0.14, 0.36),
-        num_modes=2,
+        description="Strip waveguide port, single mode at 1550nm, TE polarization.",
+        width=1.0,
+        limits=(-0.39, 0.61),
+        num_modes=1,
+        polarization="TE",
         default_radius=10,
         path_profiles=[(0.45, 0, _layer_specs["wg_lf"].layer)],
     )
 
     port_specs["rib_1550nm_TE"] = pf.PortSpec(
         description="Rib waveguide port, single mode at 1550nm, TE polarization.",
-        width=1.2999,
-        limits=(-0.14, 0.36),
+        width=1.5,
+        limits=(-0.39, 0.61),
         num_modes=1,
         polarization="TE",
         default_radius=25,
@@ -71,8 +78,8 @@ def _ports(thicknesses: dict | None = None) -> dict:
     # Multimode cross-sections, used at the wide end of the MM2SM tapers only (not for bends).
     port_specs["strip_1550nm_MM"] = pf.PortSpec(
         description="Multimode strip waveguide port, fundamental TE mode at 1550nm.",
-        width=11.0,
-        limits=(-0.14, 0.36),
+        width=10.5,
+        limits=(-0.39, 0.61),
         num_modes=1,
         polarization="TE",
         target_neff=2.79,
@@ -82,7 +89,7 @@ def _ports(thicknesses: dict | None = None) -> dict:
     port_specs["rib_1550nm_MM"] = pf.PortSpec(
         description="Multimode rib waveguide port, fundamental TE mode at 1550nm.",
         width=11.0,
-        limits=(-0.14, 0.36),
+        limits=(-0.39, 0.61),
         num_modes=1,
         polarization="TE",
         target_neff=2.79,
