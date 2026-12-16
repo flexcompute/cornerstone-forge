@@ -133,7 +133,7 @@ Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerston
 1. Create the subpackage, following the structure of `SOI220P`:
 
     ```
-    src/cornerstone_forge/<technology>/
+    cornerstone_forge/<technology>/
     ├── __init__.py          ← public API: technology factory and component functions
     ├── technology.py        ← the pf.Technology factory
     ├── _layers.py           ← layers and design rules

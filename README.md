@@ -128,7 +128,7 @@ cornerstone-forge/
 │   ├── pdks/                       # One reference page per PDK
 │   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
 ├── .github/workflows/              # CI: tests, documentation website, PyPI releases
-├── src/cornerstone_forge/
+├── cornerstone_forge/
 │   ├── SOI220P/                    # SOI 220 nm passive PDK
 │   ├── si_220nm_passive/           # Deprecated, use SOI220P
 │   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)

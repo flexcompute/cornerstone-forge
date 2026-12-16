@@ -13,9 +13,7 @@ import tidy3d as td
 from tidy3d.plugins.dispersion import AdvancedFastFitterParam, FastDispersionFitter
 
 MATERIAL_DATA_DIR = Path(__file__).parent / "material_data"
-OUTPUT_FILE = (
-    Path(__file__).parents[2] / "src" / "cornerstone_forge" / "SOI220P" / "_material_fits.py"
-)
+OUTPUT_FILE = Path(__file__).parents[2] / "cornerstone_forge" / "SOI220P" / "_material_fits.py"
 MAX_RMS_ERROR = 1e-5
 MODULE_DOCSTRING = '''"""Static pole-residue models of the SOI220P optical media.
 

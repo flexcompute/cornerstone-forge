@@ -24,6 +24,8 @@ All notable changes to Cornerstone Forge, newest first.
   PhotonForge cells do (positional calls are unchanged).
 - ⚠️ `contact_pad` is the only conductive layer: heater filaments are no longer connected to the
   pads. The single-mode port specs no longer set `target_neff`.
+- ⚠️ `soi220p_pdk` no longer takes `include_substrate`: the stack always includes the silicon
+  substrate, which recent PhotonForge releases handle without extra cost.
 - Packaging uses setuptools and pip extras (`test`, `dev`, `notebooks`, `docs`) instead of uv, and
   ruff 0.14.1. PhotonForge 2.2 or newer is required.
 - The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead

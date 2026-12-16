@@ -19,7 +19,6 @@ _masks_layers = {
     "heater_fil": pf.MaskSpec(_layer_specs["heater_fil"].layer),
     "contact_pad": pf.MaskSpec(_layer_specs["contact_pad"].layer),
     "Label_Etch_DF": pf.MaskSpec(_layer_specs["Label_Etch_DF"].layer),
-    "FloorPlan": pf.MaskSpec(_layer_specs["FloorPlan"].layer),
 }
 
 _masks = {}

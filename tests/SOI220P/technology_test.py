@@ -282,13 +282,6 @@ def test_technology_has_ports():
         assert port_name in tech.ports, f"Port spec '{port_name}' missing from technology"
 
 
-def test_technology_substrate_adds_two_extrusion():
-    """Test that include_substrate=True adds exactly two extrusions to the stack."""
-    tech_no_sub = soi220p_pdk(include_substrate=False)
-    tech_with_sub = soi220p_pdk(include_substrate=True)
-    assert len(tech_with_sub.extrusion_specs) == len(tech_no_sub.extrusion_specs) + 2
-
-
 def test_technology_export_roundtrip(tmp_path):
     """Test that the technology survives a write/load roundtrip without data loss."""
     tech = soi220p_pdk()

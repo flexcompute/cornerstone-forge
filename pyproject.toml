@@ -61,7 +61,7 @@ docs = [
 "Cornerstone SOI220A" = "cornerstone_forge.SOI220A"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+include = ["cornerstone_forge*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]

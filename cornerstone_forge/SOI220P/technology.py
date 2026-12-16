@@ -5,9 +5,8 @@ layers, extrusion specs (waveguide, rib slab, DUV gratings, heater filaments, an
 contact pads), port specs, and background medium into a ``pf.Technology`` object.
 
 Every layer thickness, the silicon sidewall angle (default 5°), and each optical or
-electrical medium can be overridden individually via keyword arguments.  Setting
-``include_substrate=True`` appends a semi-infinite silicon substrate extrusion that
-extends from ``-pf.Z_INF`` to the bottom of the BOX layer.
+electrical medium can be overridden individually via keyword arguments. The stack always
+includes the semi-infinite silicon substrate below the BOX layer.
 """
 
 from typing import Literal
@@ -41,19 +40,18 @@ def soi220p_pdk(
     tin: _MediumType = _media["tin"],
     al: _MediumType = _media["al"],
     air: _MediumType = _media["air"],
-    include_substrate: bool = False,
 ) -> pf.Technology:
     """Defines the parametric technology for Cornerstone's SOI220P (SOI 220 nm passive) PDK.
 
     Args:
-        box_thickness: Thickness of the BOX layer in um.
-        waveguide_thickness: Thickness of the strip waveguide layer in um.
-        rib_slab_thickness: Thickness of the rib slab layer in um.
-        duv_gratings_thickness: Silicon thickness left in DUV-etched grating regions in um
+        box_thickness: Thickness of the BOX layer.
+        waveguide_thickness: Thickness of the strip waveguide layer.
+        rib_slab_thickness: Thickness of the rib slab layer.
+        duv_gratings_thickness: Silicon thickness left in DUV-etched grating regions
             (220 nm strip minus the 70 nm shallow etch).
-        tox_thickness: Thickness of the top oxide SiO2 layer in um.
-        heater_fil_thickness: Thickness of the heater filament layer in um.
-        contact_pad_thickness: Thickness of the contact pad layer in um.
+        tox_thickness: Thickness of the top oxide SiO2 layer.
+        heater_fil_thickness: Thickness of the heater filament layer.
+        contact_pad_thickness: Thickness of the contact pad layer.
         sidewall_angle_si: Sidewall angle for silicon layers in degrees.
         sidewall_angle_tin: Sidewall angle for tin layers in degrees.
         sio2: Medium for SiO2.
@@ -61,7 +59,6 @@ def soi220p_pdk(
         tin: Medium for tin.
         al: Medium for aluminum.
         air: Medium for air.
-        include_substrate: Whether to include the silicon substrate below the BOX layer.
 
     Returns:
         A parametric technology object.
@@ -89,42 +86,20 @@ def soi220p_pdk(
         "contact_pad": contact_pad_thickness,
     }
 
-    extrusion_specs = []
+    bounds = pf.MaskSpec()
 
-    # Add extrusions for box and substrate
-    extrusion_specs += [
+    extrusion_specs = [
         pf.ExtrusionSpec(
-            mask_spec=masks["box"],
-            medium=media["sio2"],
-            limits=(0, thicknesses["tox"]),
+            mask_spec=bounds,
+            medium=media["si"],
+            limits=(-pf.Z_INF, 0),
         ),
         pf.ExtrusionSpec(
             mask_spec=masks["box"],
             medium=media["sio2"],
-            limits=(-1.0, 0),
-            sidewall_angle=0.0,
+            limits=(-thicknesses["box"], thicknesses["tox"]),
         ),
-    ]
-
-    if include_substrate:
-        extrusion_specs += [
-            pf.ExtrusionSpec(
-                mask_spec=masks["box"],
-                medium=media["sio2"],
-                limits=(-thicknesses["box"], 0),
-                sidewall_angle=0.0,
-            ),
-            pf.ExtrusionSpec(
-                mask_spec=masks["substrate"],
-                medium=media["si"],
-                limits=(-pf.Z_INF, -thicknesses["box"]),
-                sidewall_angle=0.0,
-            ),
-        ]
-
-    # Add extrusions for silicon layers (strip waveguide, rib slab, and gratings)
-
-    extrusion_specs += [
+        # Add extrusions for silicon layers (strip waveguide, rib slab, and gratings)
         pf.ExtrusionSpec(
             mask_spec=masks["strip"],
             medium=media["si"],
@@ -305,7 +280,7 @@ def soi220p_pdk(
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 
-    tech = soi220p_pdk(include_substrate=False)
+    tech = soi220p_pdk()
     pf.config.default_technology = tech
     from photonforge.live_viewer import LiveViewer
 
