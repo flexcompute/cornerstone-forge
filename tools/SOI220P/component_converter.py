@@ -1,10 +1,11 @@
 """Convert Cornerstone's SOI220P cell data into the component library of the package.
 
 Cornerstone describes the ports of each cell of its PDK in a YAML file, and gives the S
-parameters of some cells in a CSV file. This script reads both from ``cell_data/`` and writes:
+parameters of some cells in a CSV file. This script reads both from ``cell_data/``, finds the
+contact pad of each electrical port in the cell's GDS file, and writes:
 
-- ``cornerstone_forge/soi220p/_component_data.py``: the ports of every cell, the port
-  symmetries of its Tidy3D model, and the port order of its S-parameter data;
+- ``cornerstone_forge/soi220p/_component_data.py``: the ports and terminals of every cell, the
+  port symmetries of its Tidy3D model, and the port order of its S-parameter data;
 - ``cornerstone_forge/soi220p/library/<cell>.npz``: the S parameters of the cells with data.
 
 The GDS file of each cell is ``cornerstone_forge/soi220p/library/<cell>.gds``. Run from the
@@ -21,6 +22,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+import photonforge as pf
 import yaml
 
 C_0 = 299792458000000.0  # speed of light in μm/s, as pf.C_0
@@ -53,6 +55,10 @@ FIBER_WAIST = {1310: 4.6, 1550: 5.2}
 # plane of incidence
 TE_POLARIZATION_ANGLE = 90
 
+# Contact pad layer: Cornerstone's electrical ports (on the edge of a pad) become terminals with
+# the shape of their pad, on this layer
+CONTACT_PAD_LAYER = (41, 0)
+
 SPARAM_COLUMN = re.compile(r"s_(\d+)@TE0_(\d+)@TE0_(re|im)")
 
 HEADER = '''"""Ports and models of the SOI220P library cells.
@@ -62,7 +68,9 @@ by hand.
 
 Each cell has:
 
-- ``ports``: optical and electrical ports as ``(center, input_direction, port_spec, name)``;
+- ``ports``: optical ports as ``(center, input_direction, port_spec, name)``;
+- ``terminals``: electrical terminals as ``(routing_layer, vertices, name)``, with the 2 corners
+  of a rectangle or the vertices of a polygon: the contact pads of the cell;
 - ``gaussian_ports``: fiber ports as ``(center, input_vector, waist_radius, polarization_angle,
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
@@ -79,12 +87,28 @@ def clean(value):
     return int(value) if value.is_integer() else value
 
 
+def pad_vertices(pads, center, name):
+    """Vertices of the contact pad on whose boundary (or inside which) a port lies."""
+    found = [pad for pad in pads if pad.contains(center)]
+    if len(found) != 1:
+        raise ValueError(f"{name}: {len(found)} contact pads at the electrical port {center}")
+    pad = found[0]
+    if isinstance(pad, pf.Rectangle) and pad.rotation % 90 == 0:
+        return [tuple(clean(x) for x in corner) for corner in pad.bounds()]
+    polygon = pad if isinstance(pad, pf.Polygon) else pad.to_polygon()
+    if len(polygon.holes) > 0:
+        raise ValueError(f"{name}: the contact pad at {center} has holes")
+    return [tuple(clean(x) for x in vertex) for vertex in polygon.vertices]
+
+
 def convert_cell(path):
-    """Ports and model data of one cell from its YAML file."""
+    """Ports, terminals and model data of one cell from its YAML and GDS files."""
     data = yaml.safe_load(path.read_text())
     ports = []
+    terminals = []
     gaussian_ports = []
     optical = []
+    pads = None
     for port in data.get("ports", []):
         # The input direction is the direction power travels into the cell, opposite to the
         # outward orientation of the port.
@@ -101,12 +125,18 @@ def convert_cell(path):
             waist = FIBER_WAIST[port["fibre_modes"][0]["wavelength"]]
             name = f"FP{port['name']}"
             gaussian_ports.append((center, input_vector, waist, TE_POLARIZATION_ANGLE, name))
-        elif port["port_type"] in ("optical", "electrical_dc"):
-            prefix = "E" if port["port_type"] == "electrical_dc" else "P"
-            name = f"{prefix}{port['name'][1:]}"
+        elif port["port_type"] == "electrical_dc":
+            if pads is None:
+                gds = LIBRARY_DIR / f"{path.stem}.gds"
+                cell = pf.load_layout(gds, technology=pf.basic_technology())[path.stem]
+                pads = cell.get_structures(CONTACT_PAD_LAYER, depth=-1)
+            name = f"E{port['name'][1:]}"
+            vertices = pad_vertices(pads, center, f"{path.stem} {name}")
+            terminals.append((CONTACT_PAD_LAYER, vertices, name))
+        elif port["port_type"] == "optical":
+            name = f"P{port['name'][1:]}"
             ports.append((center, clean(input_direction), port["cross_section"], name))
-            if prefix == "P":
-                optical.append(name)
+            optical.append(name)
         else:
             raise ValueError(f"{path.name}: unknown port type {port['port_type']!r}")
 
@@ -119,6 +149,7 @@ def convert_cell(path):
 
     return {
         "ports": ports,
+        "terminals": terminals,
         "gaussian_ports": gaussian_ports,
         "port_symmetries": PORT_SYMMETRIES.get(data["component_type"]),
         "s_matrix": s_matrix,

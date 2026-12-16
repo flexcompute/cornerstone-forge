@@ -3,6 +3,7 @@
 import math
 from importlib.resources import files
 
+import numpy as np
 import photonforge as pf
 import pytest
 
@@ -116,10 +117,30 @@ def test_grating_couplers(cells, name):
     assert [p for p in c.ports if p.startswith("FP")] == ["FPvertical_1"]
 
 
-@pytest.mark.parametrize("name", _names("_MZI"))
-def test_mzi_electrical_ports(cells, name):
-    """Every MZI exposes the 2 heater ports, besides the fibers of its on-cell gratings."""
-    assert sorted(p for p in cells[name].ports if not p.startswith("FP")) == ["E1", "E2"]
+def test_terminals_match_data(cells):
+    """Every cell has the terminals of its data: contact pads of the cell, on the pad layer."""
+    for name, c in cells.items():
+        data = _component_data[name]
+        assert sorted(c.terminals) == sorted(t[-1] for t in data["terminals"]), name
+        pads = c.get_structures((41, 0), depth=-1)
+        for terminal_name, terminal in c.terminals.items():
+            assert tuple(terminal.routing_layer) == (41, 0), (name, terminal_name)
+            shape = terminal.structure
+            matches = [
+                pad
+                for pad in pads
+                if np.allclose(pad.bounds(), shape.bounds())
+                and np.isclose(pad.area(), shape.area())
+            ]
+            assert len(matches) == 1, (name, terminal_name)
+
+
+@pytest.mark.parametrize("name", [*_names("_MZI"), "Heater"])
+def test_heater_terminals(cells, name):
+    """The heater and MZIs have the 2 terminals of the heater, and no electrical port."""
+    c = cells[name]
+    assert sorted(c.terminals) == ["E1", "E2"]
+    assert all(p.startswith("FP") for p in c.ports)
 
 
 @pytest.mark.parametrize(
@@ -139,19 +160,20 @@ def test_taper_port_specs(cells, tech, name, spec_1, spec_2):
 def test_packaging_template_ports(cells):
     """The packaging template exposes its electrical, waveguide and fiber ports."""
     c = cells["Cell0_SOI220_1550nm_TE_Full_Packaging_Template"]
-    assert sum(p.startswith("E") for p in c.ports) == 62
+    assert len(c.terminals) == 62
     assert sum(p.startswith("FP") for p in c.ports) == 32
     assert sum(p.startswith("P") for p in c.ports) == 28
 
 
-@pytest.mark.parametrize("tox", [2.0, 1.5])
+@pytest.mark.parametrize("tox", [1.0, 1.5])
 def test_fiber_ports(tox):
     """Fiber ports are TE Gaussian beams in the top oxide, tilted by 6.9° from the normal."""
     tech = pdk.soi220p(tox_thickness=tox)
     c = pdk.component("SOI220_1550nm_TE_strip_GC", technology=tech)
     port = c.ports["FPvertical_1"]
     assert isinstance(port, pf.GaussianPort)
-    assert port.center[2] == pytest.approx(tox - 0.5)
+    # 0.5 µm below the top oxide surface, which is tox above the 220 nm silicon
+    assert port.center[2] == pytest.approx(0.22 + tox - 0.5)
     vx, vy, vz = port.input_vector
     # Down, and towards the waveguide port of the grating
     assert vz == pytest.approx(-math.cos(math.radians(6.9)))

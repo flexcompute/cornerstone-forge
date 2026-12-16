@@ -115,25 +115,42 @@ def test_extrusions_named_and_grouped(tech):
     """Every extrusion has a unique name and a group."""
     names = [spec.name for spec in tech.extrusion_specs]
     assert all(names) and len(names) == len(set(names))
-    assert {spec.group for spec in tech.extrusion_specs} == {"Wafer", "Silicon", "Metal", "Heater"}
+    assert {spec.group for spec in tech.extrusion_specs} == {"Substrate", "BEOL", "Silicon"}
 
 
-# Silicon of the strip waveguides: light-field waveguide etch, outside the DUV grating etch
-_STRIP = (pf.MaskSpec((3, 0)) - pf.MaskSpec((4, 0))) * -pf.MaskSpec((6, 0))
+def test_infinite_limits(tech):
+    """An infinite extrusion limit is paired with 0 or another infinite limit.
+
+    Tidy3D describes boxes by center and size, so a finite limit next to an infinite one loses its
+    precision.
+    """
+    for spec in tech.extrusion_specs:
+        low, high = spec.limits
+        if pf.Z_INF in (abs(low), abs(high)):
+            assert {abs(low), abs(high)} <= {0, pf.Z_INF}, spec.name
+
+
+# Silicon of the waveguides: light-field waveguide etch (the polarity of every library cell)
+_WG = pf.MaskSpec((3, 0)) - pf.MaskSpec((4, 0))
 _CLAD_OPEN = pf.MaskSpec((22, 0))
 
 
 def test_default_stack(tech):
-    """Nominal thicknesses of the process overview (15 December 2026)."""
+    """Nominal thicknesses of the process overview (15 December 2026).
+
+    The top oxide is 1 µm thick above the silicon, as in Cornerstone's stack drawing, and the
+    heaters and contact pads sit on it.
+    """
     extrusions = _extrusions(tech)
     expected = {
         "BOX": (-2.0, 0),
-        "Top oxide": (0, 1.0),
+        "Top oxide": (0, 1.22),
         "Strip": (0, 0.22),
         "Rib slab": (0, 0.1),
         "DUV grating": (0, 0.15),
-        "Heater over oxide": (1.0, 1.22),
-        "Contact pad over oxide": (1.0, 1.22),
+        "Heater": (1.22, 1.44),
+        "Contact pad over oxide": (1.22, 1.44),
+        "Contact pad over heater": (1.44, 1.66),
     }
     for name, limits in expected.items():
         assert tuple(extrusions[name].limits) == pytest.approx(limits), name
@@ -142,32 +159,36 @@ def test_default_stack(tech):
 @pytest.mark.parametrize("box", [2.0, 3.0])
 @pytest.mark.parametrize("tox", [1.0, 2.0])
 def test_wafer_covers_the_component(box, tox):
-    """Substrate and BOX cover the whole component, and the top oxide all but its openings."""
+    """Substrate, BOX and top oxide cover the whole component."""
     tech = pdk.soi220p(box_thickness=box, tox_thickness=tox)
     extrusions = _extrusions(tech)
-    expected = {"Substrate": (-pf.Z_INF, -box), "BOX": (-box, 0), "Top oxide": (0, tox)}
+    expected = {"Substrate": (-pf.Z_INF, 0), "BOX": (-box, 0), "Top oxide": (0, 0.22 + tox)}
     for name, limits in expected.items():
+        assert extrusions[name].mask_spec == pf.MaskSpec(), name
         assert tuple(extrusions[name].limits) == pytest.approx(limits), name
-    assert extrusions["Substrate"].mask_spec == pf.MaskSpec()
-    assert extrusions["BOX"].mask_spec == pf.MaskSpec()
-    assert extrusions["Top oxide"].mask_spec == -_CLAD_OPEN
     assert tech.extrusion_specs[:3] == [extrusions[name] for name in expected]
 
 
 def test_cladding_opening(tech):
-    """Clad_Open_DF removes the top oxide, including its conformal steps over silicon."""
+    """Clad_Open_DF removes the top oxide above the BOX; the silicon in the opening remains."""
     assert tech.layers["Clad_Open_DF"].layer == (22, 0)
-    extrusions = _extrusions(tech)
-    assert extrusions["Top oxide"].mask_spec == -_CLAD_OPEN
-    assert extrusions["Top oxide over strip"].mask_spec == _STRIP * -_CLAD_OPEN
+    opening = _extrusions(tech)["Clad Open"]
+    assert opening.mask_spec == _CLAD_OPEN
+    assert opening.medium == tech.background_medium
+    assert tuple(opening.limits) == (0, pf.Z_INF)
+    names = [spec.name for spec in tech.extrusion_specs]
+    for name in ("Top oxide", "Heater", "Contact pad over oxide"):
+        assert names.index(name) < names.index("Clad Open"), name
+    for name in ("Strip", "Rib slab", "DUV grating"):
+        assert names.index(name) > names.index("Clad Open"), name
 
 
 def test_silicon_masks(tech):
     """Silicon remains where the light-field waveguide etch protects it, DUV gratings included."""
     extrusions = _extrusions(tech)
-    grating = (pf.MaskSpec((3, 0)) - pf.MaskSpec((4, 0))) * pf.MaskSpec((6, 0))
-    assert extrusions["Strip"].mask_spec == _STRIP
-    assert extrusions["DUV grating"].mask_spec == grating
+    assert extrusions["Strip"].mask_spec == _WG - pf.MaskSpec((6, 0))
+    assert extrusions["DUV grating"].mask_spec == _WG * pf.MaskSpec((6, 0))
+    assert extrusions["Rib slab"].mask_spec == pf.MaskSpec((5, 0)) - _WG
 
 
 def test_tolerances(tech):
@@ -230,9 +251,11 @@ def test_optical_port_specs(tech, name, width, core_width, slab_width):
     assert spec.polarization == "TE"
 
 
-def test_dc_port_spec(tech):
-    """The electrical port spec for the heater pads."""
-    spec = tech.ports["dc"]
-    assert spec.default_radius == 0
-    assert spec.width == pytest.approx(80)
-    assert spec.path_profiles[0][2] == tech.layers["contact_pad"].layer
+def test_ports_are_optical(tech):
+    """Port specs are optical: the heaters' electrical connections are terminals of the cells."""
+    assert all(spec.classification == "optical" for spec in tech.ports.values())
+
+
+def test_no_target_neff(tech):
+    """No port spec needs a target effective index: mode 0 is the fundamental TE mode."""
+    assert all(not spec.target_neff for spec in tech.ports.values())

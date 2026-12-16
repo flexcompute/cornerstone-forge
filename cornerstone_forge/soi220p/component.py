@@ -10,7 +10,7 @@ from ._component_data import _component_data
 
 component_names = tuple(sorted(_component_data))
 
-# Height of the fiber (Gaussian) ports below the top of the top oxide: in the cladding, where the
+# Depth of the fiber (Gaussian) ports below the top of the top oxide: in the cladding, where the
 # coupling angle of the cell data is defined
 _FIBER_PORT_DEPTH = 0.5
 
@@ -23,9 +23,10 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
         technology: Component technology. If ``None``, the default technology is used.
 
     Returns:
-        Component with the cell layout and ports. Fiber ports are Gaussian beams in the top
-        oxide, named ``FP<name>``. Passive cells carry a ``"Tidy3D"`` model; those with
-        Cornerstone's S-parameter data also carry a ``"Data"`` model, which is the active one.
+        Component with the cell layout, ports and terminals. Fiber ports are Gaussian beams in
+        the top oxide, named ``FP<name>``. Electrical terminals are the contact pads of the cell,
+        named ``E<n>``. Passive cells carry a ``"Tidy3D"`` model; those with Cornerstone's
+        S-parameter data also carry a ``"Data"`` model, which is the active one.
     """
     data = _component_data.get(cell_name)
     if data is None:
@@ -48,7 +49,14 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
     for center, input_direction, spec_name, name in data["ports"]:
         c.add_port(pf.Port(center, input_direction, technology.ports[spec_name]), name)
 
-    z = technology.parametric_kwargs.get("tox_thickness", 2.0) - _FIBER_PORT_DEPTH
+    for layer, vertices, name in data["terminals"]:
+        shape = pf.Rectangle(*vertices) if len(vertices) == 2 else pf.Polygon(vertices)
+        c.add_terminal(pf.Terminal(layer, shape), name)
+
+    # The top oxide surface is tox_thickness above the silicon
+    kwargs = technology.parametric_kwargs
+    z_tox = kwargs.get("waveguide_thickness", 0.22) + kwargs.get("tox_thickness", 1.0)
+    z = z_tox - _FIBER_PORT_DEPTH
     for center, input_vector, waist_radius, polarization_angle, name in data["gaussian_ports"]:
         port = pf.GaussianPort(
             (*center, z), input_vector, waist_radius, polarization_angle=polarization_angle

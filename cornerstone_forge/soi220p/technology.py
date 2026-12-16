@@ -99,13 +99,16 @@ def soi220p(
         box_thickness: Bottom oxide (BOX) thickness.
         waveguide_thickness: Silicon thickness of the strip waveguides.
         rib_slab_thickness: Silicon thickness of the rib slab.
-        duv_gratings_thickness: Silicon thickness left in DUV-etched grating regions (the 220 nm
-          strip minus the 70 nm shallow etch).
-        tox_thickness: Top oxide thickness.
+        duv_gratings_thickness: Silicon thickness left in DUV-etched grating
+          regions (the 220 nm strip minus the 70 nm shallow etch).
+        tox_thickness: Top oxide thickness above the silicon of the strip
+          waveguides.
         heater_fil_thickness: Heater filament (TiN) thickness.
         contact_pad_thickness: Contact pad (Al) thickness.
-        sidewall_angle_si: Sidewall angle (in degrees) of the silicon layers.
-        sidewall_angle_tin: Sidewall angle (in degrees) of the heater filaments.
+        sidewall_angle_si: Sidewall angle (in degrees) of the silicon
+          layers.
+        sidewall_angle_tin: Sidewall angle (in degrees) of the heater
+          filaments.
         sio2: Oxide medium, for the BOX and the top oxide.
         si: Silicon medium, for the substrate and the waveguides.
         tin: Heater filament medium.
@@ -114,20 +117,6 @@ def soi220p(
 
     Returns:
         Technology: SOI220P technology definition.
-
-    Note:
-        The silicon substrate, BOX and top oxide cover the whole component, except that the top
-        oxide is removed where ``Clad_Open_DF`` is drawn. The top oxide is conformal: over
-        silicon, its top surface rises by the thickness of the silicon below, and the heater
-        filaments and contact pads sit on it.
-
-        The silicon follows the light-field polarity of the waveguide etch, in which every cell
-        of the library is drawn: silicon remains where ``wg_lf`` is drawn, minus any ``wg_df``.
-        Cornerstone's process overview also covers the dark-field polarity, ``wg_lf or not
-        wg_df``, which would fill a light-field design with silicon.
-
-        The thickness tolerances of the process overview are the technology's random variables,
-        uniform within the tolerance, for Monte Carlo analyses.
     """
     # Layers of the process overview, with their descriptions and design rules, in the colors and
     # fill patterns of Cornerstone's layer properties (layers.lyp).
@@ -272,14 +261,6 @@ def soi220p(
         ),
     }
 
-    t_box = box_thickness
-    t_strip = waveguide_thickness
-    t_slab = rib_slab_thickness
-    t_duv = duv_gratings_thickness
-    t_tox = tox_thickness
-    t_heater = heater_fil_thickness
-    t_pad = contact_pad_thickness
-
     bounds = pf.MaskSpec()
     wg_lf = pf.MaskSpec((3, 0))
     wg_df = pf.MaskSpec((4, 0))
@@ -289,123 +270,71 @@ def soi220p(
     pad = pf.MaskSpec((41, 0))
     clad_open = pf.MaskSpec((22, 0))
 
-    # Silicon regions: full-height strip, DUV-etched gratings, and rib slab
-    strip_mask = (wg_lf - wg_df) * -grating
-    duv_mask = (wg_lf - wg_df) * grating
-    slab_mask = slab * -(strip_mask + duv_mask)
+    wg_mask = wg_lf - wg_df
+    strip_mask = wg_mask - grating
+    duv_mask = wg_mask * grating
+    slab_mask = slab - wg_mask
 
-    # Heater filaments over each silicon region, and over oxide only
-    heater_strip_mask = heater * strip_mask
-    heater_duv_mask = heater * duv_mask
-    heater_slab_mask = heater * slab_mask
-    heater_oxide_mask = heater * -(heater_strip_mask + heater_duv_mask + heater_slab_mask)
+    z_tox = waveguide_thickness + tox_thickness
 
-    # Contact pads without a heater below, over each silicon region and over oxide
-    pad_strip_mask = pad * strip_mask * -heater
-    pad_slab_mask = pad * slab_mask * -heater
-    pad_duv_mask = pad * duv_mask * -heater
-    pad_oxide_mask = pad * bounds * -heater
-    pad_no_heater_mask = pad_strip_mask + pad_slab_mask + pad_duv_mask + pad_oxide_mask
-
-    # Contact pads on a heater filament
-    pad_heater_strip_mask = pad * strip_mask * heater * -pad_no_heater_mask
-    pad_heater_slab_mask = pad * slab_mask * heater * -pad_no_heater_mask
-    pad_heater_duv_mask = pad * duv_mask * heater * -pad_no_heater_mask
-    pad_heater_oxide_mask = pad * bounds * -pad_no_heater_mask
-
-    # The substrate ends at the bottom of the BOX: a silicon face hidden under the BOX at z = 0
-    # still shifts the solved modes (by 3e-4 in the effective index of the strip ports).
-    wafer = [
-        pf.ExtrusionSpec(bounds, si, (-pf.Z_INF, -t_box), name="Substrate", group="Wafer"),
-        pf.ExtrusionSpec(bounds, sio2, (-t_box, 0), name="BOX", group="Wafer"),
-        pf.ExtrusionSpec(-clad_open, sio2, (0, t_tox), name="Top oxide", group="Wafer"),
-    ]
-
-    silicon = [
+    extrusion_specs = [
+        pf.ExtrusionSpec(bounds, si, (-pf.Z_INF, 0), name="Substrate", group="Substrate"),
+        pf.ExtrusionSpec(bounds, sio2, (-box_thickness, 0), name="BOX", group="Substrate"),
+        pf.ExtrusionSpec(bounds, sio2, (0, z_tox), name="Top oxide", group="BEOL"),
         pf.ExtrusionSpec(
-            strip_mask, si, (0, t_strip), sidewall_angle_si, name="Strip", group="Silicon"
-        ),
-        pf.ExtrusionSpec(
-            slab_mask, si, (0, t_slab), sidewall_angle_si, name="Rib slab", group="Silicon"
-        ),
-        pf.ExtrusionSpec(
-            duv_mask, si, (0, t_duv), sidewall_angle_si, name="DUV grating", group="Silicon"
-        ),
-    ]
-
-    # The top oxide is conformal: it rises by the thickness of the silicon below it.
-    conformal_oxide = [
-        pf.ExtrusionSpec(
-            mask * -clad_open,
-            sio2,
-            (t_tox, t_tox + t),
-            name=f"Top oxide over {name}",
-            group="Wafer",
-        )
-        for mask, t, name in (
-            (strip_mask, t_strip, "strip"),
-            (slab_mask, t_slab, "rib slab"),
-            (duv_mask, t_duv, "DUV grating"),
-        )
-    ]
-
-    metal = [
-        pf.ExtrusionSpec(
-            mask,
-            al,
-            (t_tox + t, t_tox + t + t_pad),
-            name=f"Contact pad over {name}",
-            group="Metal",
-        )
-        for mask, t, name in (
-            (pad_strip_mask, t_strip, "strip"),
-            (pad_slab_mask, t_slab, "rib slab"),
-            (pad_duv_mask, t_duv, "DUV grating"),
-            (pad_oxide_mask, 0, "oxide"),
-        )
-    ] + [
-        pf.ExtrusionSpec(
-            mask,
-            al,
-            (t_tox + t, t_tox + t + t_heater + t_pad),
-            name=f"Contact pad on heater over {name}",
-            group="Metal",
-        )
-        for mask, t, name in (
-            (pad_heater_strip_mask, t_strip, "strip"),
-            (pad_heater_slab_mask, t_slab, "rib slab"),
-            (pad_heater_duv_mask, t_duv, "DUV grating"),
-            (pad_heater_oxide_mask, 0, "oxide"),
-        )
-    ]
-
-    heaters = [
-        pf.ExtrusionSpec(
-            mask,
+            heater,
             tin,
-            (t_tox + t, t_tox + t + t_heater),
+            (z_tox, z_tox + heater_fil_thickness),
             sidewall_angle_tin,
-            name=f"Heater over {name}",
-            group="Heater",
-        )
-        for mask, t, name in (
-            (heater_strip_mask, t_strip, "strip"),
-            (heater_slab_mask, t_slab, "rib slab"),
-            (heater_duv_mask, t_duv, "DUV grating"),
-            (heater_oxide_mask, 0, "oxide"),
-        )
+            name="Heater",
+            group="BEOL",
+        ),
+        *(
+            pf.ExtrusionSpec(
+                mask,
+                al,
+                (z_tox + t, z_tox + t + contact_pad_thickness),
+                name=f"Contact pad over {name}",
+                group="BEOL",
+            )
+            for mask, t, name in (
+                (pad * heater, heater_fil_thickness, "heater"),
+                (pad - heater, 0, "oxide"),
+            )
+        ),
+        pf.ExtrusionSpec(clad_open, air, (0, pf.Z_INF), name="Clad Open", group="BEOL"),
+        pf.ExtrusionSpec(
+            strip_mask,
+            si,
+            (0, waveguide_thickness),
+            sidewall_angle_si,
+            name="Strip",
+            group="Silicon",
+        ),
+        pf.ExtrusionSpec(
+            slab_mask,
+            si,
+            (0, rib_slab_thickness),
+            sidewall_angle_si,
+            name="Rib slab",
+            group="Silicon",
+        ),
+        pf.ExtrusionSpec(
+            duv_mask,
+            si,
+            (0, duv_gratings_thickness),
+            sidewall_angle_si,
+            name="DUV grating",
+            group="Silicon",
+        ),
     ]
-
-    extrusion_specs = wafer + silicon + conformal_oxide + metal + heaters
 
     # Port specs carry the fundamental TE mode only, like the PDK cells and their S-parameter
     # data. Their limits (centred on the Si core) and widths are the smallest domains on which
     # every mode has converged: its effective index is within 1e-3 of the one solved on a 4 μm
     # reference domain, and its field decays at the domain boundaries (less than 1% of its energy
     # on the edges, Tidy3D's own check). They come from the convergence study with the local
-    # Tidy3D mode solver in docs/notebooks/SOI220P/optical_ports_boundary_web.ipynb. The
-    # multimode specs set a target effective index, from a mode solve of their fundamental TE
-    # mode, to select that mode among the many the wide waveguides support.
+    # Tidy3D mode solver in docs/notebooks/SOI220P/optical_ports_boundary_web.ipynb.
     ports = {
         "strip_1310nm": pf.PortSpec(
             description="Strip waveguide port, single mode at 1310nm, TE polarization.",
@@ -450,7 +379,6 @@ def soi220p(
             limits=(-0.39, 0.61),
             num_modes=1,
             polarization="TE",
-            target_neff=2.79,
             path_profiles=[(10.0, 0, (3, 0))],
         ),
         "rib_1550nm_MM": pf.PortSpec(
@@ -459,17 +387,7 @@ def soi220p(
             limits=(-0.39, 0.61),
             num_modes=1,
             polarization="TE",
-            target_neff=2.79,
             path_profiles=[(10.0, 0, (3, 0)), (20.0, 0, (5, 0))],
-        ),
-        "dc": pf.PortSpec(
-            description="Electrical port for DC signals, used for heaters.",
-            width=80,
-            limits=(t_tox - 1.5, t_tox + t_heater + 1.5),
-            default_radius=0,
-            path_profiles=[(80, 0, (41, 0))],
-            voltage_path=[],
-            current_path=[],
         ),
     }
 
@@ -487,12 +405,12 @@ def soi220p(
     technology.random_variables = [
         pf.monte_carlo.RandomVariable(name, value_range=(value - tolerance, value + tolerance))
         for name, value, tolerance in (
-            ("waveguide_thickness", t_strip, 0.02),
-            ("rib_slab_thickness", t_slab, 0.02),
-            ("duv_gratings_thickness", t_duv, 0.01),
-            ("tox_thickness", t_tox, 0.1),
-            ("heater_fil_thickness", t_heater, 0.01),
-            ("contact_pad_thickness", t_pad, 0.01),
+            ("waveguide_thickness", waveguide_thickness, 0.02),
+            ("rib_slab_thickness", rib_slab_thickness, 0.02),
+            ("duv_gratings_thickness", duv_gratings_thickness, 0.01),
+            ("tox_thickness", tox_thickness, 0.1),
+            ("heater_fil_thickness", heater_fil_thickness, 0.01),
+            ("contact_pad_thickness", contact_pad_thickness, 0.01),
         )
     ]
     return technology

@@ -36,7 +36,9 @@ All notable changes to Cornerstone Forge, newest first.
   `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
   1 µm around the silicon. The port modes are unchanged.
 - ⚠️ The SOI220P stack follows Cornerstone's process overview of 15 December 2026: a 2 µm BOX
-  (was 3 µm), a 1 µm top oxide (was 2 µm) and 0.22 µm heater filaments (was 0.15 µm). Layer
+  (was 3 µm), a 1 µm top oxide above the silicon, as in Cornerstone's stack drawing (was 2 µm
+  above the BOX), and 0.22 µm heater filaments (was 0.15 µm). The top oxide is flat, and the
+  heaters and contact pads sit on it. Layer
   descriptions, colors and fill patterns follow Cornerstone's files, and the floorplan layer is
   `Floorplan` (was `FloorPlan`).
 - ⚠️ The optical port specs use the smallest domains on which their mode has converged, from a
@@ -46,7 +48,9 @@ All notable changes to Cornerstone Forge, newest first.
 - ⚠️ The component factories and `component()` take `technology` instead of `tech`, as other
   PhotonForge cells do (positional calls are unchanged).
 - ⚠️ `contact_pad` is the only conductive layer: heater filaments are no longer connected to the
-  pads. The single-mode port specs no longer set `target_neff`.
+  pads. The port specs no longer set `target_neff`.
+- ⚠️ The electrical connections of the cells (`E<n>`) are terminals with the shape of their
+  contact pad, instead of ports: the `dc` port spec is removed.
 - Packaging uses setuptools and pip extras (`test`, `dev`, `notebooks`, `docs`) instead of uv, and
   ruff 0.14.1. PhotonForge 2.3 or newer is required.
 - The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead
@@ -59,6 +63,8 @@ All notable changes to Cornerstone Forge, newest first.
 
 ### Fixed
 
+- The multimode port specs carry their fundamental TE mode: their target effective index
+  selected the TE6 mode.
 - The silicon of the DUV-etched gratings follows the light-field waveguide etch, as the strips do:
   grating polygons that extend beyond `wg_lf` no longer add silicon there.
 - The floorplan cells are built on the technology they are given (they failed in the LiveViewer)
