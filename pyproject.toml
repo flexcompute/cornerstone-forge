@@ -7,6 +7,13 @@ name = "cornerstone-forge"
 version = "0.3.1"
 description = "PhotonForge implementation of Cornerstone's silicon photonics PDKs"
 readme = "README.md"
+keywords = ["photonics", "pdk", "silicon photonics", "photonforge", "cornerstone", "soi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 authors = [
     {name = "David-GERARD", email = "david.gerard.23@ucl.ac.uk"},
     {name = "Flexcompute Inc.", email = "info@flexcompute.com"},
@@ -17,6 +24,12 @@ dependencies = [
     "pyyaml>=6.0",
     "tidy3d>=2.10",
 ]
+
+[project.urls]
+homepage = "https://github.com/flexcompute/cornerstone-forge"
+documentation = "https://flexcompute.github.io/cornerstone-forge/"
+source = "https://github.com/flexcompute/cornerstone-forge"
+"Cornerstone PDK" = "https://github.com/cornerstone-uos/cornerstone-pdk"
 
 [project.optional-dependencies]
 test = [

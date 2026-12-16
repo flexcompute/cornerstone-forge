@@ -2,23 +2,19 @@
 title: "Installation"
 ---
 
-::: {.callout-warning title="Coming soon"}
-Cornerstone Forge has not yet been published to PyPI.
-This page will be updated once the package is available.
-:::
-
----
-
-## Planned installation
-
-Once published, a single package will provide every PDK:
+A single package, published on [PyPI](https://pypi.org/project/cornerstone-forge/), provides
+every PDK:
 
 ```bash
 pip install cornerstone-forge
 ```
 
+It requires Python 3.10 or newer and installs PhotonForge and Tidy3D as dependencies.
+
 ---
 
-## In the meantime
+## From source
 
-To use Cornerstone Forge today, install directly from source by following the [Contributor Installation](../developers/installation.qmd) guide. The package is installed in editable mode, so it works identically to a published release.
+To work on the PDKs themselves, install them from source by following the
+[Contributor Installation](../developers/installation.qmd) guide. The package is installed in
+editable mode, so it works identically to a published release.

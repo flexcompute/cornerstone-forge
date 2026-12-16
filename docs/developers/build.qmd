@@ -85,6 +85,27 @@ The built site is written to `build/`. This directory is git-ignored.
 
 ---
 
+## Releasing
+
+Releases are published to [PyPI](https://pypi.org/project/cornerstone-forge/) by the
+`build-packages.yml` workflow, with trusted publishing: no API token is stored in the repository.
+
+1. Set the new `version` in `pyproject.toml`, following
+   [PEP 440](https://peps.python.org/pep-0440/) (e.g. `0.4.0`, or `0.4.0a0` for an alpha), add its
+   release notes under `docs/releases/`, and merge to `main`.
+2. Tag the merge commit with the version and push the tag:
+
+    ```bash
+    git tag v0.4.0          # or v0.4.0-alpha for version 0.4.0a0
+    git push origin v0.4.0
+    ```
+
+The workflow checks that the tag matches the package version, builds the wheel and sdist, checks
+their metadata, loads every component from the built wheel, and uploads both to PyPI. Running it
+by hand (`workflow_dispatch`) builds and checks without uploading.
+
+---
+
 ## Adding a new PDK
 
 Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerstone-forge` package.

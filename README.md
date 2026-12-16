@@ -4,10 +4,7 @@
 
 The `cornerstone-forge` package bundles one subpackage per Cornerstone technology. Each subpackage provides a parametric `pf.Technology` definition and a pre-loaded component catalogue that plug directly into PhotonForge's simulation and layout environment.
 
-**Documentation:** <https://david-gerard.github.io/cornerstone-forge/>
-
-> [!NOTE]
-> This link will change when the repository is transferred to its new owner, and must be updated then.
+**Documentation:** <https://flexcompute.github.io/cornerstone-forge/>
 
 ---
 
@@ -30,9 +27,14 @@ The `cornerstone-forge` package bundles one subpackage per Cornerstone technolog
 
 ## Installation
 
-> **Coming soon** — `cornerstone-forge` will be published to PyPI.
+A single package provides every PDK:
 
-To use the PDKs today, install from source by following the [contributor setup](#contributor-setup) below.
+```bash
+pip install cornerstone-forge
+```
+
+To work on the PDKs themselves, install from source by following the
+[contributor setup](#contributor-setup) below.
 
 ---
 

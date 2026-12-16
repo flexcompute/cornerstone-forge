@@ -17,7 +17,7 @@ project:
 website:
   title: "Cornerstone Forge"
   description: "PhotonForge implementation of Cornerstone's silicon photonics PDKs"
-  repo-url: https://github.com/David-GERARD/cornerstone-forge
+  repo-url: https://github.com/flexcompute/cornerstone-forge
   repo-actions: [issue]
   page-navigation: true
   navbar:
@@ -59,7 +59,7 @@ website:
             href: notebooks/SOI220P/pdk_review.ipynb
     right:
       - icon: github
-        href: https://github.com/David-GERARD/cornerstone-forge
+        href: https://github.com/flexcompute/cornerstone-forge
   page-footer:
     center: "© 2026, David GERARD"
 

@@ -3,7 +3,7 @@ title: "Usage"
 ---
 
 ::: {.callout-warning title="Coming soon"}
-Full usage documentation will be published alongside the PyPI release.
+Full usage documentation is coming soon.
 :::
 
 ---
