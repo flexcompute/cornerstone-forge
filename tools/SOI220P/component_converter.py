@@ -70,7 +70,7 @@ Each cell has:
 
 - ``ports``: optical ports as ``(center, input_direction, port_spec, name)``;
 - ``terminals``: electrical terminals as ``(routing_layer, vertices, name)``, with the 2 corners
-  of a rectangle or the vertices of a polygon: the contact pads of the cell;
+  of a rectangle or the vertices of a polygon: the rectangular sections of the contact pads;
 - ``gaussian_ports``: fiber ports as ``(center, input_vector, waist_radius, polarization_angle,
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
@@ -88,17 +88,45 @@ def clean(value):
 
 
 def pad_vertices(pads, center, name):
-    """Vertices of the contact pad on whose boundary (or inside which) a port lies."""
+    """Corners of the rectangular section of the contact pad on whose edge a port lies.
+
+    Some pads are a rectangle with a lead to a heater filament. The terminal is the rectangle at
+    the port: the polygon edge the port lies on, extruded into the pad along the two edges
+    perpendicular to it at its ends, by the shorter of the two.
+    """
     found = [pad for pad in pads if pad.contains(center)]
     if len(found) != 1:
         raise ValueError(f"{name}: {len(found)} contact pads at the electrical port {center}")
     pad = found[0]
     if isinstance(pad, pf.Rectangle) and pad.rotation % 90 == 0:
         return [tuple(clean(x) for x in corner) for corner in pad.bounds()]
+
     polygon = pad if isinstance(pad, pf.Polygon) else pad.to_polygon()
-    if len(polygon.holes) > 0:
-        raise ValueError(f"{name}: the contact pad at {center} has holes")
-    return [tuple(clean(x) for x in vertex) for vertex in polygon.vertices]
+    vertices = np.array(polygon.vertices, dtype=float)
+    n = len(vertices)
+    point = np.array(center, dtype=float)
+    for i in range(n):
+        a, b = vertices[i], vertices[(i + 1) % n]
+        edge = b - a
+        length = np.linalg.norm(edge)
+        t = np.dot(point - a, edge) / length**2
+        if 0 <= t <= 1 and np.linalg.norm(a + t * edge - point) < 1e-6:
+            break
+    else:
+        raise ValueError(f"{name}: the electrical port {center} is not on the edge of its pad")
+    # Edges from the ends of the port edge into the pad
+    side_a = vertices[(i - 1) % n] - a
+    side_b = vertices[(i + 2) % n] - b
+    for side in (side_a, side_b):
+        if abs(np.dot(side, edge)) > 1e-6 * length * np.linalg.norm(side):
+            raise ValueError(f"{name}: the pad at {center} has no rectangular section at the port")
+    depth = min(np.linalg.norm(side_a), np.linalg.norm(side_b))
+    inward = side_a / np.linalg.norm(side_a) * depth
+    corners = np.array([a, b, b + inward, a + inward])
+    if np.isclose(edge[0], 0) or np.isclose(edge[1], 0):
+        # Axis-aligned rectangle: its 2 opposite corners
+        corners = np.array([corners.min(axis=0), corners.max(axis=0)])
+    return [tuple(clean(x) for x in corner) for corner in corners]
 
 
 def convert_cell(path):

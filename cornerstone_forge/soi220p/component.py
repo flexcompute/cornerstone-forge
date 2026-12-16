@@ -19,14 +19,18 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
     """Load a cell from the SOI220P library.
 
     Args:
-        cell_name: Name of the cell. The tuple ``component_names`` lists all cells.
-        technology: Component technology. If ``None``, the default technology is used.
+        cell_name: Name of the cell. The tuple ``component_names`` lists all
+          cells.
+        technology: Component technology. If ``None``, the default
+          technology is used.
 
     Returns:
-        Component with the cell layout, ports and terminals. Fiber ports are Gaussian beams in
-        the top oxide, named ``FP<name>``. Electrical terminals are the contact pads of the cell,
-        named ``E<n>``. Passive cells carry a ``"Tidy3D"`` model; those with Cornerstone's
-        S-parameter data also carry a ``"Data"`` model, which is the active one.
+        Component with the cell layout, ports and terminals. Fiber ports are
+        Gaussian beams in the top oxide, named ``FP<name>``. Electrical
+        terminals are the rectangular sections of the contact pads, named
+        ``E<n>``. Passive cells carry a ``"Tidy3D"`` model; those with
+        Cornerstone's S-parameter data also carry a ``"Data"`` model, which
+        is the active one.
     """
     data = _component_data.get(cell_name)
     if data is None:
@@ -50,7 +54,7 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
         c.add_port(pf.Port(center, input_direction, technology.ports[spec_name]), name)
 
     for layer, vertices, name in data["terminals"]:
-        shape = pf.Rectangle(*vertices) if len(vertices) == 2 else pf.Polygon(vertices)
+        shape = pf.Rectangle(*vertices)
         c.add_terminal(pf.Terminal(layer, shape), name)
 
     # The top oxide surface is tox_thickness above the silicon

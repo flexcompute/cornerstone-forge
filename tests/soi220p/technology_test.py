@@ -228,7 +228,7 @@ def test_background_is_air(tech):
 @pytest.mark.parametrize(
     ("name", "width", "core_width", "slab_width"),
     [
-        ("strip_1310nm", 0.8, 0.4, None),
+        ("strip_1310nm", 1.0, 0.4, None),
         ("rib_1310nm_TE", 1.0, 0.4, 10.4),
         ("strip_1550nm", 1.0, 0.45, None),
         ("rib_1550nm_TE", 1.5, 0.45, 10.45),
@@ -249,6 +249,14 @@ def test_optical_port_specs(tech, name, width, core_width, slab_width):
         assert spec.path_profiles[1][0] == pytest.approx(slab_width)
     assert spec.num_modes == 1
     assert spec.polarization == "TE"
+
+
+@pytest.mark.parametrize("waveguide_thickness", [0.22, 0.24])
+def test_port_limits(waveguide_thickness):
+    """Optical port domains extend 0.4 µm below and above the silicon core, at any thickness."""
+    tech = pdk.soi220p(waveguide_thickness=waveguide_thickness)
+    for name, spec in tech.ports.items():
+        assert tuple(spec.limits) == pytest.approx((-0.4, waveguide_thickness + 0.4)), name
 
 
 def test_ports_are_optical(tech):

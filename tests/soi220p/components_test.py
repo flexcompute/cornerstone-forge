@@ -117,8 +117,13 @@ def test_grating_couplers(cells, name):
     assert [p for p in c.ports if p.startswith("FP")] == ["FPvertical_1"]
 
 
+def _overlap(a, b):
+    """Area of the intersection of 2 structures."""
+    return sum(s.area() for s in pf.boolean(a, b, "*"))
+
+
 def test_terminals_match_data(cells):
-    """Every cell has the terminals of its data: contact pads of the cell, on the pad layer."""
+    """Every cell has the terminals of its data: rectangles inside its contact pads."""
     for name, c in cells.items():
         data = _component_data[name]
         assert sorted(c.terminals) == sorted(t[-1] for t in data["terminals"]), name
@@ -126,13 +131,16 @@ def test_terminals_match_data(cells):
         for terminal_name, terminal in c.terminals.items():
             assert tuple(terminal.routing_layer) == (41, 0), (name, terminal_name)
             shape = terminal.structure
-            matches = [
-                pad
-                for pad in pads
-                if np.allclose(pad.bounds(), shape.bounds())
-                and np.isclose(pad.area(), shape.area())
-            ]
-            assert len(matches) == 1, (name, terminal_name)
+            assert isinstance(shape, pf.Rectangle), (name, terminal_name)
+            inside = [pad for pad in pads if _overlap(shape, pad) == pytest.approx(shape.area())]
+            assert len(inside) == 1, (name, terminal_name)
+
+
+def test_heater_terminal_shapes(cells):
+    """The heater terminals are the square sections of its pads, without their leads."""
+    terminals = cells["Heater"].terminals
+    assert np.allclose(terminals["E1"].structure.bounds(), ((110, 81), (210, 181)))
+    assert np.allclose(terminals["E2"].structure.bounds(), ((-10, 81), (90, 181)))
 
 
 @pytest.mark.parametrize("name", [*_names("_MZI"), "Heater"])

@@ -329,17 +329,12 @@ def soi220p(
         ),
     ]
 
-    # Port specs carry the fundamental TE mode only, like the PDK cells and their S-parameter
-    # data. Their limits (centred on the Si core) and widths are the smallest domains on which
-    # every mode has converged: its effective index is within 1e-3 of the one solved on a 4 μm
-    # reference domain, and its field decays at the domain boundaries (less than 1% of its energy
-    # on the edges, Tidy3D's own check). They come from the convergence study with the local
-    # Tidy3D mode solver in docs/notebooks/SOI220P/optical_ports_boundary_web.ipynb.
+    z_margin = 0.4
     ports = {
         "strip_1310nm": pf.PortSpec(
             description="Strip waveguide port, single mode at 1310nm, TE polarization.",
-            width=0.8,
-            limits=(-0.265, 0.485),
+            width=1.0,
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             default_radius=10,
@@ -348,7 +343,7 @@ def soi220p(
         "rib_1310nm_TE": pf.PortSpec(
             description="Rib waveguide port, single mode at 1310nm, TE polarization.",
             width=1.0,
-            limits=(-0.265, 0.485),
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             default_radius=25,
@@ -357,7 +352,7 @@ def soi220p(
         "strip_1550nm": pf.PortSpec(
             description="Strip waveguide port, single mode at 1550nm, TE polarization.",
             width=1.0,
-            limits=(-0.39, 0.61),
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             default_radius=10,
@@ -366,7 +361,7 @@ def soi220p(
         "rib_1550nm_TE": pf.PortSpec(
             description="Rib waveguide port, single mode at 1550nm, TE polarization.",
             width=1.5,
-            limits=(-0.39, 0.61),
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             default_radius=25,
@@ -376,7 +371,7 @@ def soi220p(
         "strip_1550nm_MM": pf.PortSpec(
             description="Multimode strip waveguide port, fundamental TE mode at 1550nm.",
             width=10.5,
-            limits=(-0.39, 0.61),
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             path_profiles=[(10.0, 0, (3, 0))],
@@ -384,7 +379,7 @@ def soi220p(
         "rib_1550nm_MM": pf.PortSpec(
             description="Multimode rib waveguide port, fundamental TE mode at 1550nm.",
             width=11.0,
-            limits=(-0.39, 0.61),
+            limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",
             path_profiles=[(10.0, 0, (3, 0)), (20.0, 0, (5, 0))],

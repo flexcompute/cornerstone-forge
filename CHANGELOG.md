@@ -41,16 +41,18 @@ All notable changes to Cornerstone Forge, newest first.
   heaters and contact pads sit on it. Layer
   descriptions, colors and fill patterns follow Cornerstone's files, and the floorplan layer is
   `Floorplan` (was `FloorPlan`).
-- ⚠️ The optical port specs use the smallest domains on which their mode has converged, from a
-  rewritten convergence study, instead of 0.5 µm vertical domains that clipped the modes. The strip
+- ⚠️ The optical port specs use domains on which their mode has converged, from a rewritten
+  convergence study, with a margin for technology changes: they extend 0.4 µm below and above the
+  silicon core, instead of 0.5 µm vertical domains that clipped the modes. The strip
   port specs are single-mode TE, like the rib specs and the S-parameter data of every cell. In ring
   simulations, the clipped ports cost about 4.5 % of power per coupler pass.
 - ⚠️ The component factories and `component()` take `technology` instead of `tech`, as other
   PhotonForge cells do (positional calls are unchanged).
 - ⚠️ `contact_pad` is the only conductive layer: heater filaments are no longer connected to the
   pads. The port specs no longer set `target_neff`.
-- ⚠️ The electrical connections of the cells (`E<n>`) are terminals with the shape of their
-  contact pad, instead of ports: the `dc` port spec is removed.
+- ⚠️ The electrical connections of the cells (`E<n>`) are terminals, instead of ports: the
+  rectangular section of their contact pad, without its lead to the heater. The `dc` port spec is
+  removed.
 - Packaging uses setuptools and pip extras (`test`, `dev`, `notebooks`, `docs`) instead of uv, and
   ruff 0.14.1. PhotonForge 2.3 or newer is required.
 - The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead

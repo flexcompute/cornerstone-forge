@@ -7,7 +7,7 @@ Each cell has:
 
 - ``ports``: optical ports as ``(center, input_direction, port_spec, name)``;
 - ``terminals``: electrical terminals as ``(routing_layer, vertices, name)``, with the 2 corners
-  of a rectangle or the vertices of a polygon: the contact pads of the cell;
+  of a rectangle or the vertices of a polygon: the rectangular sections of the contact pads;
 - ``gaussian_ports``: fiber ports as ``(center, input_vector, waist_radius, polarization_angle,
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
@@ -151,25 +151,8 @@ _component_data = {
     "Heater": {
         "ports": [],
         "terminals": [
-            (
-                (41, 0),
-                [
-                    (200, 1),
-                    (224, 51),
-                    (210, 81),
-                    (210, 181),
-                    (110, 181),
-                    (110, 81),
-                    (174, 51),
-                    (198, 1),
-                ],
-                "E1",
-            ),
-            (
-                (41, 0),
-                [(2, 1), (26, 51), (90, 81), (90, 181), (-10, 181), (-10, 81), (-24, 51), (0, 1)],
-                "E2",
-            ),
+            ((41, 0), [(110, 81), (210, 181)], "E1"),
+            ((41, 0), [(-10, 81), (90, 181)], "E2"),
         ],
         "gaussian_ports": [],
         "port_symmetries": None,
@@ -358,34 +341,8 @@ _component_data = {
     "SOI220_1550nm_TE_rib_MZI": {
         "ports": [],
         "terminals": [
-            (
-                (41, 0),
-                [
-                    (367.05, 97.57),
-                    (391.05, 147.57),
-                    (492.05, 147.57),
-                    (492.05, 247.57),
-                    (292.05, 247.57),
-                    (292.05, 147.57),
-                    (341.05, 147.57),
-                    (365.05, 97.57),
-                ],
-                "E1",
-            ),
-            (
-                (41, 0),
-                [
-                    (169.05, 97.57),
-                    (193.05, 147.57),
-                    (242.05, 147.57),
-                    (242.05, 247.57),
-                    (42.05, 247.57),
-                    (42.05, 147.57),
-                    (143.05, 147.57),
-                    (167.05, 97.57),
-                ],
-                "E2",
-            ),
+            ((41, 0), [(292.05, 147.57), (492.05, 247.57)], "E1"),
+            ((41, 0), [(42.05, 147.57), (242.05, 247.57)], "E2"),
         ],
         "gaussian_ports": [
             ((440.342, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
@@ -474,34 +431,8 @@ _component_data = {
     "SOI220_1550nm_TE_strip_MZI": {
         "ports": [],
         "terminals": [
-            (
-                (41, 0),
-                [
-                    (356.35, 97.57),
-                    (380.35, 147.57),
-                    (481.35, 147.57),
-                    (481.35, 247.57),
-                    (281.35, 247.57),
-                    (281.35, 147.57),
-                    (330.35, 147.57),
-                    (354.35, 97.57),
-                ],
-                "E1",
-            ),
-            (
-                (41, 0),
-                [
-                    (158.35, 97.57),
-                    (182.35, 147.57),
-                    (231.35, 147.57),
-                    (231.35, 247.57),
-                    (31.35, 247.57),
-                    (31.35, 147.57),
-                    (132.35, 147.57),
-                    (156.35, 97.57),
-                ],
-                "E2",
-            ),
+            ((41, 0), [(281.35, 147.57), (481.35, 247.57)], "E1"),
+            ((41, 0), [(31.35, 147.57), (231.35, 247.57)], "E2"),
         ],
         "gaussian_ports": [
             ((430.342, 63.5), (-0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1"),
