@@ -26,7 +26,7 @@ Tool dependencies are grouped in optional extras:
 | `test` | pytest |
 | `dev` | ruff, pre-commit |
 | `notebooks` | Jupyter kernel, nbconvert, `tidy3d-extras` and the libraries the notebooks import |
-| `docs` | MkDocs, the Material theme and mkdocs-jupyter, to build the documentation website |
+| `docs` | MkDocs, mkdocs-jupyter and PyMdown Extensions, to build the documentation website |
 
 Key commands (inside the activated `.venv/`):
 
@@ -147,9 +147,9 @@ See [Notebooks](notebooks.md) for what each option does and the full workflow.
 
 ## Documentation website
 
-The website is built with [MkDocs](https://www.mkdocs.org/) and the
-[Material theme](https://squidfunk.github.io/mkdocs-material/), configured in `mkdocs.yml`, from the
-Markdown pages and notebooks in `docs/`. [mkdocs-jupyter](https://github.com/danielfrg/mkdocs-jupyter)
+The website is built with [MkDocs](https://www.mkdocs.org/) and its Read the Docs theme,
+configured in `mkdocs.yml`, from the Markdown pages and notebooks in `docs/`. Its home page is the
+README. [mkdocs-jupyter](https://github.com/danielfrg/mkdocs-jupyter)
 renders the notebooks from their stored outputs, without running them, so the build needs only the
 `docs` extra: no Tidy3D API key, and not even `cornerstone_forge` itself.
 

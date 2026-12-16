@@ -26,9 +26,10 @@ All notable changes to Cornerstone Forge, newest first.
   pads. The single-mode port specs no longer set `target_neff`.
 - Packaging uses setuptools and pip extras (`test`, `dev`, `notebooks`, `docs`) instead of uv, and
   ruff 0.14.1. PhotonForge 2.2 or newer is required.
-- The documentation website is built with MkDocs (Material theme and mkdocs-jupyter) instead of
-  Quarto. Notebooks live in `docs/notebooks/`, and the SOI220P reference page is an executed
-  notebook. Release notes are this changelog.
+- The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead
+  of Quarto. Notebooks live in `docs/notebooks/`, and the SOI220P reference page is an executed
+  notebook. The user installation and usage pages are folded into the README, which is the home
+  page. Release notes are this changelog.
 - The example design notebook needs 4 FDTD simulations (about 6 FlexCredits) instead of about 40
   (up to 94 FlexCredits): the coupler arms use waveguide models and the coupling regions port
   symmetries.

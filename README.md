@@ -33,8 +33,9 @@ A single package provides every PDK:
 pip install cornerstone-forge
 ```
 
-To work on the PDKs themselves, install from source by following the
-[contributor setup](#contributor-setup) below.
+It requires Python 3.10 or newer and installs PhotonForge and Tidy3D as dependencies. To work on
+the PDKs themselves, install from source by following the [contributor setup](#contributor-setup)
+below.
 
 ---
 
@@ -51,6 +52,10 @@ pf.config.default_technology = pdk.soi220p_pdk()
 mmi = pdk.component("SOI220_1550nm_TE_strip_1x2_MMI")
 print(list(mmi.ports.keys()))  # ['P1', 'P2', 'P3']
 ```
+
+The [SOI220P reference](https://flexcompute.github.io/cornerstone-forge/pdks/SOI220P/) lists the technology, its port specs and every
+component, and the [example design notebook](https://flexcompute.github.io/cornerstone-forge/notebooks/SOI220P/example-design/) builds a
+complete circuit with them.
 
 ---
 

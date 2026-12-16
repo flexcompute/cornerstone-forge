@@ -36,9 +36,6 @@ markdown_extensions:
 nav:
   - Home:
     - index.md
-  - Users:
-    - Installation: users/installation.md
-    - Usage: users/usage.md
   - PDKs:
     - SOI220P: pdks/SOI220P.ipynb
   - Notebooks:
