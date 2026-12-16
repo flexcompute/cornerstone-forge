@@ -40,7 +40,7 @@ import photonforge as pf
 from cornerstone_forge import SOI220P as pdk
 
 # Register the technology globally
-pf.config.default_technology = pdk.soi220p_pdk()
+pf.config.default_technology = pdk.soi220p()
 
 # Pick a component from the catalogue
 mmi = pdk.component("SOI220_1550nm_TE_strip_1x2_MMI")

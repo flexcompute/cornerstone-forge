@@ -16,6 +16,19 @@ All notable changes to Cornerstone Forge, newest first.
 
 ### Changed
 
+- ⚠️ SOI220P has the structure of the other PhotonForge PDKs. `soi220p()` replaces `soi220p_pdk()`
+  and takes keyword arguments only; its technology is "Cornerstone SOI220P", version 1.2.0
+  (Cornerstone's PDK release). Cells load with `component(cell_name, technology)`, listed in
+  `component_names`: the per-cell functions, the `components` dict and the per-band name lists
+  are removed, and the floorplans are `floorplan`, `floorplan_5_5mm_x_4_9mm` and
+  `floorplan_11_47mm_x_4_9mm`. The cells' ports and models come from a table generated from
+  Cornerstone's cell data, which is no longer shipped, so pyyaml is no longer needed.
+- ⚠️ The fiber ports of the grating couplers are Gaussian beams in the top oxide (SMF-28 waist,
+  Cornerstone's 6.9° coupling angle), and the gratings have a Tidy3D model. The strip gratings
+  keep Cornerstone's data as their active model.
+- ⚠️ The stack always includes the silicon substrate, and `soi220p()` no longer takes
+  `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
+  1 µm around the silicon. The port modes are unchanged.
 - ⚠️ The optical port specs use the smallest domains on which their mode has converged, from a
   rewritten convergence study, instead of 0.5 µm vertical domains that clipped the modes. The strip
   port specs are single-mode TE, like the rib specs and the S-parameter data of every cell. In ring
@@ -24,10 +37,8 @@ All notable changes to Cornerstone Forge, newest first.
   PhotonForge cells do (positional calls are unchanged).
 - ⚠️ `contact_pad` is the only conductive layer: heater filaments are no longer connected to the
   pads. The single-mode port specs no longer set `target_neff`.
-- ⚠️ `soi220p_pdk` no longer takes `include_substrate`: the stack always includes the silicon
-  substrate, which recent PhotonForge releases handle without extra cost.
 - Packaging uses setuptools and pip extras (`test`, `dev`, `notebooks`, `docs`) instead of uv, and
-  ruff 0.14.1. PhotonForge 2.2 or newer is required.
+  ruff 0.14.1. PhotonForge 2.3 or newer is required.
 - The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead
   of Quarto. Notebooks live in `docs/notebooks/`, and the SOI220P reference page is an executed
   notebook. The user installation and usage pages are folded into the README, which is the home
@@ -35,7 +46,6 @@ All notable changes to Cornerstone Forge, newest first.
 - The example design notebook needs 4 FDTD simulations (about 6 FlexCredits) instead of about 40
   (up to 94 FlexCredits): the coupler arms use waveguide models and the coupling regions port
   symmetries.
-- New PhotonForge entry point for the SOI220A (active) PDK.
 
 ### Fixed
 
@@ -46,6 +56,9 @@ All notable changes to Cornerstone Forge, newest first.
 
 ### Removed
 
+- ⚠️ `cornerstone_forge.si_220nm_passive`, deprecated since SOI220P replaced it, and the
+  placeholder subpackages of the platforms that are not available yet (`SOI220A`, `SOI340`,
+  `SOI500`, `SiN200`, `SiN300`, `Si_sus_bias` and `Ge_on_Si`).
 - `notebooks/SOI220P/outputs/optimal_port_specs.json`, the Quarto website and `uv.lock`.
 
 ## v0.3.1-alpha (2026-12-04)

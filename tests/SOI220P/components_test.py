@@ -1,292 +1,206 @@
-"""Tests for the SOI220P component catalogue and component() entry point."""
+"""Tests for the SOI220P library cells and component()."""
+
+import math
+from importlib.resources import files
 
 import photonforge as pf
 import pytest
-import yaml
 
 from cornerstone_forge import SOI220P as pdk
-from cornerstone_forge.SOI220P._utils import _GDS_DIR
+from cornerstone_forge.SOI220P._component_data import _component_data
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+LIBRARY = files("cornerstone_forge.SOI220P") / "library"
 
 
 @pytest.fixture(scope="module")
 def tech() -> pf.Technology:
-    """Build the PDK technology once for the entire module and set it as default."""
-    t = pdk.soi220p_pdk()
+    """The SOI220P technology, also set as the default technology."""
+    t = pdk.soi220p()
     pf.config.default_technology = t
     return t
 
 
-# ---------------------------------------------------------------------------
-# Component catalogue structure
-# ---------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def cells(tech) -> dict[str, pf.Component]:
+    """Every library cell, loaded once."""
+    return {name: pdk.component(name, technology=tech) for name in pdk.component_names}
 
 
-def test_components_are_callable():
-    """Test that every entry in the components dict is a callable factory."""
-    for name, factory in pdk.components.items():
-        assert callable(factory), f"components['{name}'] is not callable"
-
-
-def test_component_names_non_empty():
-    """Test that the component catalogue contains at least one entry."""
-    assert len(pdk.component_names) > 0
-
-
-def test_all_components_covered():
-    """Test that component_names equals the union of all band catalogues."""
-    combined = set(
-        pdk.oband_component_names + pdk.cband_component_names + pdk.allband_component_names
-    )
-    assert combined == set(pdk.component_names)
-
-
-def test_band_catalogues_are_pairwise_disjoint():
-    """Test that no component name appears in more than one band catalogue."""
-    oband = set(pdk.oband_component_names)
-    cband = set(pdk.cband_component_names)
-    allband = set(pdk.allband_component_names)
-    overlaps = (oband & cband) | (oband & allband) | (cband & allband)
-    assert overlaps == set(), f"Band catalogues share component names: {overlaps}"
+def _names(*fragments):
+    return [n for n in pdk.component_names if any(f in n for f in fragments)]
 
 
 # ---------------------------------------------------------------------------
-# component() entry point
+# Library
 # ---------------------------------------------------------------------------
 
 
-def test_component_unknown_name_raises(tech):
-    """Test that requesting an unknown name raises ValueError."""
-    with pytest.raises(ValueError, match="not found in the library"):
+def test_component_names():
+    """component_names lists the 42 cells of the library, sorted."""
+    assert len(pdk.component_names) == 42
+    assert list(pdk.component_names) == sorted(_component_data)
+
+
+def test_library_files():
+    """Every cell has its GDS file, and the cells with S-parameter data their npz file."""
+    for name, data in _component_data.items():
+        assert (LIBRARY / f"{name}.gds").is_file(), name
+        assert (LIBRARY / f"{name}.npz").is_file() == (data["s_matrix"] is not None), name
+
+
+def test_unknown_name_raises(tech):
+    """An unknown cell name raises ValueError."""
+    with pytest.raises(ValueError, match="does not exist"):
         pdk.component("does_not_exist", technology=tech)
 
 
-def test_component_uses_explicit_technology(tech):
-    """Test that component() accepts an explicit technology argument."""
-    name = pdk.oband_component_names[0]
-    c = pdk.component(name, technology=tech)
-    assert isinstance(c, pf.Component)
+def test_default_technology(tech):
+    """component() uses the default technology when none is given."""
+    c = pdk.component(pdk.component_names[0])
+    assert c.technology == tech
 
 
-def test_component_uses_default_technology(tech):
-    """Test that component() falls back to pf.config.default_technology."""
-    # tech fixture already set pf.config.default_technology
-    name = pdk.oband_component_names[0]
-    c = pdk.component(name)
-    assert isinstance(c, pf.Component)
-
-
-def test_component_warns_on_incompatible_technology():
-    """Test that component() warns when the default technology name is not recognised.
-
-    The warning is only issued when technology=None so the default is inspected.
-    The subsequent component load raises KeyError (missing port specs), which is
-    expected and suppressed here — only the warning is under test.
-    """
-    foreign_tech = pf.basic_technology()
-    saved = pf.config.default_technology
-    pf.config.default_technology = foreign_tech
+def test_warns_on_foreign_default_technology(tech):
+    """component() warns when the default technology is not SOI220P."""
+    pf.config.default_technology = pf.basic_technology()
     try:
-        with pytest.warns(RuntimeWarning, match="does not seem compatible"):
+        with pytest.warns(RuntimeWarning, match="does not seem supported"):
             try:
-                pdk.component(pdk.oband_component_names[0])
-            except Exception:
+                pdk.component(pdk.component_names[0])
+            except Exception:  # the basic technology lacks the SOI220P port specs
                 pass
     finally:
-        pf.config.default_technology = saved
-
-
-# ---------------------------------------------------------------------------
-# Instantiation — all bands
-# ---------------------------------------------------------------------------
-
-
-def test_oband_components(tech):
-    """Test that every O-band component instantiates as a pf.Component."""
-    for name in pdk.oband_component_names:
-        c = pdk.component(name, technology=tech)
-        assert isinstance(c, pf.Component), f"{name} did not return a Component"
-
-
-def test_cband_components(tech):
-    """Test that every C-band component instantiates as a pf.Component."""
-    for name in pdk.cband_component_names:
-        c = pdk.component(name, technology=tech)
-        assert isinstance(c, pf.Component), f"{name} did not return a Component"
-
-
-def test_allband_components(tech):
-    """Test that every band-agnostic component instantiates as a pf.Component."""
-    for name in pdk.allband_component_names:
-        c = pdk.component(name, technology=tech)
-        assert isinstance(c, pf.Component), f"{name} did not return a Component"
-
-
-# ---------------------------------------------------------------------------
-# Naming conventions
-# ---------------------------------------------------------------------------
-
-_OBAND_PREFIXES = ("SOI220_1310nm_",)
-_CBAND_PREFIXES = ("SOI220_1550nm_", "SOI220_Full_LD_", "SOI220_Half_LD_", "SOI220_PD_")
-
-
-def test_oband_naming_convention():
-    """Test that all O-band names start with the 1310 nm prefix."""
-    for name in pdk.oband_component_names:
-        assert name.startswith(_OBAND_PREFIXES), (
-            f"O-band component '{name}' does not start with any of {_OBAND_PREFIXES}"
-        )
-
-
-def test_cband_naming_convention():
-    """Test that all C-band names start with a 1550 nm, laser or photodiode prefix."""
-    for name in pdk.cband_component_names:
-        assert name.startswith(_CBAND_PREFIXES), (
-            f"C-band component '{name}' does not start with any of {_CBAND_PREFIXES}"
-        )
+        pf.config.default_technology = tech
 
 
 # ---------------------------------------------------------------------------
 # Ports
 # ---------------------------------------------------------------------------
 
-_GDS_CELLS = [n for n in pdk.component_names if (_GDS_DIR / f"{n}.yaml").exists()]
 
-
-@pytest.mark.parametrize("name", _GDS_CELLS)
-def test_all_yaml_ports_attached(tech, name: str):
-    """Test that every port in the YAML spec is attached, i.e. no two port names clash."""
-    with open(_GDS_DIR / f"{name}.yaml") as f:
-        n_yaml_ports = len(yaml.safe_load(f).get("ports", []))
-    c = pdk.component(name, technology=tech)
-    assert len(c.ports) == n_yaml_ports, (
-        f"{name}: {n_yaml_ports} ports in the YAML spec, {len(c.ports)} attached"
-    )
+def test_ports_match_data(cells):
+    """Every cell has the ports of its data, with their positions and specs."""
+    for name, c in cells.items():
+        data = _component_data[name]
+        expected = [p[-1] for p in data["ports"]] + [p[-1] for p in data["gaussian_ports"]]
+        assert sorted(c.ports) == sorted(expected), name
+        for center, input_direction, spec_name, port_name in data["ports"]:
+            port = c.ports[port_name]
+            assert tuple(port.center) == pytest.approx(center), (name, port_name)
+            assert port.input_direction == pytest.approx(input_direction), (name, port_name)
+            assert port.spec == c.technology.ports[spec_name], (name, port_name)
 
 
 @pytest.mark.parametrize(
-    "name", [n for n in pdk.component_names if "1x2_MMI" in n or "Ysplitter" in n]
+    ("fragment", "ports"),
+    [
+        ("1x2_MMI", ["P1", "P2", "P3"]),
+        ("Ysplitter", ["P1", "P2", "P3"]),
+        ("2x2_MMI", ["P1", "P2", "P3", "P4"]),
+        ("90deg_bend", ["P1", "P2"]),
+        ("crossing", ["P1", "P2", "P3", "P4"]),
+        ("_waveguide", ["P1", "P2"]),
+    ],
 )
-def test_1x2_splitter_has_three_ports(tech, name: str):
-    """Test that every 1x2 MMI and Y-splitter has exactly three ports."""
-    c = pdk.component(name, technology=tech)
-    assert sorted(c.ports) == ["P1", "P2", "P3"], f"{name}: got {sorted(c.ports)}"
+def test_port_names_by_type(cells, fragment, ports):
+    """Port names of the waveguide cells."""
+    for name in _names(fragment):
+        assert sorted(cells[name].ports) == ports, name
 
 
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if "2x2_MMI" in n])
-def test_2x2_mmi_has_four_ports(tech, name: str):
-    """Test that every 2x2 MMI has exactly four ports."""
-    c = pdk.component(name, technology=tech)
-    assert len(c.ports) == 4, f"{name}: expected 4 ports, got {len(c.ports)}"
+@pytest.mark.parametrize("name", _names("_GC"))
+def test_grating_couplers(cells, name):
+    """Every grating has one waveguide port and one fiber port."""
+    c = cells[name]
+    assert len([p for p in c.ports if p.startswith("P")]) == 1
+    assert [p for p in c.ports if p.startswith("FP")] == ["FPvertical_1"]
 
 
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if "90deg_bend" in n])
-def test_bend_has_two_ports(tech, name: str):
-    """Test that every 90-degree bend has exactly two ports."""
-    c = pdk.component(name, technology=tech)
-    assert len(c.ports) == 2, f"{name}: expected 2 ports, got {len(c.ports)}"
-
-
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if "crossing" in n])
-def test_crossing_has_four_ports(tech, name: str):
-    """Test that every waveguide crossing has exactly four ports."""
-    c = pdk.component(name, technology=tech)
-    assert len(c.ports) == 4, f"{name}: expected 4 ports, got {len(c.ports)}"
-
-
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if n.endswith("_waveguide")])
-def test_waveguide_has_two_ports(tech, name: str):
-    """Test that every straight waveguide has exactly two ports."""
-    c = pdk.component(name, technology=tech)
-    assert len(c.ports) == 2, f"{name}: expected 2 ports, got {len(c.ports)}"
-
-
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if "_GC" in n and "_LD_" not in n])
-def test_grating_coupler_has_one_port(tech, name: str):
-    """Test that every grating coupler has one waveguide port and one fiber port."""
-    c = pdk.component(name, technology=tech)
-    waveguide_ports = [p for p in c.ports if not p.startswith("FP")]
-    fiber_ports = [p for p in c.ports if p.startswith("FP")]
-    assert len(waveguide_ports) == 1, (
-        f"{name}: expected 1 waveguide port, got {len(waveguide_ports)}"
-    )
-    assert len(fiber_ports) == 1, f"{name}: expected 1 fiber port, got {len(fiber_ports)}"
-
-
-@pytest.mark.parametrize("name", [n for n in pdk.component_names if "_MZI" in n])
-def test_mzi_has_two_electrical_ports(tech, name: str):
-    """Test that every MZI exposes exactly two electrical ports, E1 and E2.
-
-    Fiber ports (``FP*``, for the on-cell grating couplers that access the MZI)
-    are excluded, since their count is device-specific.
-    """
-    c = pdk.component(name, technology=tech)
-    non_fiber_ports = sorted(p for p in c.ports if not p.startswith("FP"))
-    assert non_fiber_ports == ["E1", "E2"], f"{name}: expected ports E1, E2, got {non_fiber_ports}"
+@pytest.mark.parametrize("name", _names("_MZI"))
+def test_mzi_electrical_ports(cells, name):
+    """Every MZI exposes the 2 heater ports, besides the fibers of its on-cell gratings."""
+    assert sorted(p for p in cells[name].ports if not p.startswith("FP")) == ["E1", "E2"]
 
 
 @pytest.mark.parametrize(
-    ("name", "mm_spec", "sm_spec"),
+    ("name", "spec_1", "spec_2"),
     [
         ("SOI220_1550nm_TE_strip_MM2SM_taper", "strip_1550nm_MM", "strip_1550nm"),
         ("SOI220_1550nm_TE_rib_MM2SM_taper", "rib_1550nm_MM", "rib_1550nm_TE"),
         ("SOI220_1550nm_TE_rib2strip_taper", "rib_1550nm_TE", "strip_1550nm"),
     ],
 )
-def test_taper_port_specs(tech, name: str, mm_spec: str, sm_spec: str):
-    """Test that each taper connects the expected cross-sections."""
-    c = pdk.component(name, technology=tech)
-    assert c.ports["P1"].spec == tech.ports[mm_spec]
-    assert c.ports["P2"].spec == tech.ports[sm_spec]
+def test_taper_port_specs(cells, tech, name, spec_1, spec_2):
+    """Each taper connects the expected cross-sections."""
+    assert cells[name].ports["P1"].spec == tech.ports[spec_1]
+    assert cells[name].ports["P2"].spec == tech.ports[spec_2]
 
 
-def test_packaging_template_ports(tech):
-    """Test that the packaging template exposes its electrical, optical and fiber ports."""
-    c = pdk.component("Cell0_SOI220_1550nm_TE_Full_Packaging_Template", technology=tech)
+def test_packaging_template_ports(cells):
+    """The packaging template exposes its electrical, waveguide and fiber ports."""
+    c = cells["Cell0_SOI220_1550nm_TE_Full_Packaging_Template"]
     assert sum(p.startswith("E") for p in c.ports) == 62
     assert sum(p.startswith("FP") for p in c.ports) == 32
     assert sum(p.startswith("P") for p in c.ports) == 28
 
 
-# ---------------------------------------------------------------------------
-# Component models
-# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("tox", [2.0, 1.5])
+def test_fiber_ports(tox):
+    """Fiber ports are TE Gaussian beams in the top oxide, tilted by 6.9° from the normal."""
+    tech = pdk.soi220p(tox_thickness=tox)
+    c = pdk.component("SOI220_1550nm_TE_strip_GC", technology=tech)
+    port = c.ports["FPvertical_1"]
+    assert isinstance(port, pf.GaussianPort)
+    assert port.center[2] == pytest.approx(tox - 0.5)
+    vx, vy, vz = port.input_vector
+    # Down, and towards the waveguide port of the grating
+    assert vz == pytest.approx(-math.cos(math.radians(6.9)))
+    assert (vx, vy) == pytest.approx((math.sin(math.radians(6.9)), 0))
+    assert port.waist_radius == pytest.approx(5.2)
+    assert port.polarization_angle == pytest.approx(90)
 
 
-def test_component_model_matches_optical_ports(tech):
-    """Test that every Tidy3D model's port symmetries cover the component's optical ports."""
-    for name in pdk.component_names:
-        c = pdk.component(name, technology=tech)
-        if "Tidy3D" not in c.models or not c.models["Tidy3D"].port_symmetries:
-            continue
-        # port_symmetries contains (name, Port) tuples from .items(); extract names only
-        model_port_names = set()
-        for pair in c.models["Tidy3D"].port_symmetries:
-            for item in pair:
-                model_port_names.add(item[0] if isinstance(item, tuple) else item)
-        optical_ports = {p for p in c.ports if not p.startswith(("E", "FP"))}
-        assert model_port_names == optical_ports, (
-            f"{name}: Tidy3D model ports {model_port_names} != optical ports {optical_ports}"
-        )
-
-
-# ---------------------------------------------------------------------------
-# SOI220P apodized focusing grating coupler
-# ---------------------------------------------------------------------------
-
-_APODIZED_GC = "SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0"
-
-
-def test_apodized_gc_ports_and_layers(tech):
-    """Test the ports and layers of the apodized focusing grating coupler."""
-    c = pdk.component(_APODIZED_GC, technology=tech)
+def test_apodized_grating(cells, tech):
+    """Ports and layers of the apodized focusing grating coupler."""
+    c = cells["SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0"]
     assert sorted(c.ports) == ["FPvertical_1", "P1"]
-    assert isinstance(c.ports["FPvertical_1"], pf.FiberPort)
     assert c.ports["P1"].spec == tech.ports["strip_1550nm"]
     assert c.layers() == {(3, 0), (6, 0)}
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+
+
+def test_models(cells):
+    """Passive cells have a Tidy3D model, and those with data a Data model, which is active."""
+    for name, c in cells.items():
+        data = _component_data[name]
+        expected = set()
+        if data["port_symmetries"] is not None:
+            expected.add("Tidy3D")
+        if data["s_matrix"] is not None:
+            expected.add("Data")
+        assert set(c.models) == expected, name
+        if expected:
+            assert c.active_model_name == ("Data" if "Data" in expected else "Tidy3D"), name
+
+
+def test_cells_without_models(cells):
+    """MZIs, heater, lasers, photodiodes and packaging template have no model."""
+    for name in _names("_MZI", "Heater", "_LD_", "_PD_", "Packaging"):
+        assert not cells[name].models, name
+
+
+def test_tidy3d_symmetries_cover_optical_ports(cells):
+    """Port symmetries of the Tidy3D models only use the cells' waveguide ports."""
+    for name, c in cells.items():
+        model = c.models.get("Tidy3D")
+        if model is None or not model.port_symmetries:
+            continue
+        used = {p for symmetry in model.port_symmetries for p in symmetry}
+        assert used == {p for p in c.ports if p.startswith("P")}, name
 
 
 # ---------------------------------------------------------------------------
@@ -294,20 +208,10 @@ def test_apodized_gc_ports_and_layers(tech):
 # ---------------------------------------------------------------------------
 
 
-def test_no_component_uses_layer_60(tech):
-    """Test that no component has geometry on GDS layer 60, removed from the process."""
-    for name in pdk.component_names:
-        c = pdk.component(name, technology=tech)
-        assert (60, 0) not in c.layers(include_dependencies=True), (
-            f"{name} has geometry on layer (60, 0)"
-        )
-
-
-def test_component_layers_in_technology(tech):
-    """Test that every layer used by a component is defined in the technology."""
+def test_component_layers_in_technology(cells, tech):
+    """Every layer used by a cell is defined in the technology (and none is layer 60)."""
     tech_layers = {tuple(spec.layer) for spec in tech.layers.values()}
-    for name in pdk.component_names:
-        c = pdk.component(name, technology=tech)
+    for name, c in cells.items():
         missing = c.layers(include_dependencies=True) - tech_layers
         assert not missing, f"{name} uses layers missing from the technology: {missing}"
 
@@ -319,21 +223,18 @@ def test_component_layers_in_technology(tech):
 
 @pytest.mark.parametrize("position", [(0.0, 0.0), (100.0, -250.0)])
 def test_floorplan_size_and_position(tech, position):
-    """Test that a floorplan has the requested size, with its corner at the requested position."""
-    c = pdk.components["floorplan"](
-        x_width_mm=5.5, y_width_mm=4.9, position=position, technology=tech
-    )
+    """A floorplan has the requested size, with its corner at the requested position."""
+    c = pdk.floorplan(x_width_mm=5.5, y_width_mm=4.9, position=position, technology=tech)
     (x0, y0), (x1, y1) = c.bounds()
     assert (x0, y0) == pytest.approx(position)
     assert (x1 - x0, y1 - y0) == pytest.approx((5500.0, 4900.0))
 
 
 def test_floorplan_uses_given_technology(tech):
-    """Test that a floorplan is built on the technology it is given, not the default one."""
-    saved = pf.config.default_technology
+    """A floorplan is built on the technology it is given, not the default one."""
     pf.config.default_technology = pf.basic_technology()
     try:
-        c = pdk.component("floorplan_5_5mm_x_4_9mm", technology=tech)
+        c = pdk.floorplan_5_5mm_x_4_9mm(technology=tech)
     finally:
-        pf.config.default_technology = saved
-    assert c.technology.name == tech.name
+        pf.config.default_technology = tech
+    assert c.technology == tech

@@ -1,140 +1,67 @@
-"""Tests for CSV-based DataModel loading and integration with PDK components.
+"""Tests for the S-parameter data models of the SOI220P cells."""
 
-These tests verify that:
-- :func:`_load_data_model` correctly parses S-parameter CSV files.
-- The resulting :class:`pf.DataModel` is registered on each applicable
-  component as the ``"Data"`` model and is set as the active model.
-- S-matrix data is physically consistent: reciprocity (S_ij = S_ji) holds
-  across all frequencies.
-"""
+import csv
+import re
+from pathlib import Path
 
 import numpy as np
 import photonforge as pf
 import pytest
 
 from cornerstone_forge import SOI220P as pdk
-from cornerstone_forge.SOI220P._utils import _load_data_model
+from cornerstone_forge.SOI220P._component_data import _component_data
 
-# ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
-
-_2PORT_NAMES = ["P1", "P2"]
-_3PORT_NAMES = ["P1", "P2", "P3"]
-_4PORT_NAMES = ["P1", "P2", "P3", "P4"]
-
-_GC_PORT_NAMES = ["P1", "FPvertical_1"]  # CSV order: waveguide port, then fiber port
-
-# Components with an S-parameter CSV, with the component port names in CSV order.
-_COMPONENTS_WITH_DATA_MODEL = [
-    # O-band
-    ("SOI220_1310nm_TE_rib_90deg_bend", _2PORT_NAMES),
-    ("SOI220_1310nm_TE_strip_90deg_bend", _2PORT_NAMES),
-    ("SOI220_1310nm_TE_strip_GC", _GC_PORT_NAMES),
-    ("SOI220_1310nm_TE_strip_crossing", _4PORT_NAMES),
-    # C-band
-    ("SOI220_1550nm_TE_rib_90deg_bend", _2PORT_NAMES),
-    ("SOI220_1550nm_TE_strip_90deg_bend", _2PORT_NAMES),
-    ("SOI220_1550nm_TE_strip_GC", _GC_PORT_NAMES),
-    ("SOI220_1550nm_TE_strip_crossing", _4PORT_NAMES),
-]
+CELL_DATA_DIR = Path(__file__).parents[2] / "tools" / "SOI220P" / "cell_data"
+CELLS_WITH_DATA = [name for name, data in _component_data.items() if data["s_matrix"]]
 
 
 @pytest.fixture(scope="module")
 def tech() -> pf.Technology:
-    """Build the PDK technology once per module and set it as default."""
-    t = pdk.soi220p_pdk()
-    pf.config.default_technology = t
-    return t
+    """The SOI220P technology."""
+    return pdk.soi220p()
 
 
-# ---------------------------------------------------------------------------
-# _load_data_model unit tests
-# ---------------------------------------------------------------------------
+def _csv_elements(name):
+    """S-matrix elements of a cell from Cornerstone's CSV, keyed as PhotonForge does."""
+    port_names = _component_data[name]["s_matrix"]
+    with open(CELL_DATA_DIR / f"{name}.csv", newline="", encoding="utf-8-sig") as file:
+        rows = list(csv.DictReader(file))
+    frequencies = np.array([pf.C_0 / float(row["wavelength_μm"]) for row in rows])
+    elements = {}
+    for column in rows[0]:
+        match = re.fullmatch(r"s_(\d+)@TE0_(\d+)@TE0_re", column)
+        if match:
+            out_port, in_port = (port_names[int(i) - 1] for i in match.groups())
+            re_part = np.array([float(row[column]) for row in rows])
+            im_part = np.array([float(row[column[:-2] + "im"]) for row in rows])
+            elements[(f"{in_port}@0", f"{out_port}@0")] = re_part + 1j * im_part
+    return frequencies, elements
 
 
-def test_load_data_model_missing_csv_raises():
-    """FileNotFoundError is raised when the CSV does not exist."""
-    with pytest.raises(FileNotFoundError, match="S-parameter CSV not found"):
-        _load_data_model("nonexistent_component_xyz", _2PORT_NAMES)
+def test_cells_with_data():
+    """The 8 cells with Cornerstone data: 90° bends, strip gratings and strip crossings."""
+    assert len(CELLS_WITH_DATA) == 8
+    for name in CELLS_WITH_DATA:
+        assert ("90deg_bend" in name) or ("strip_GC" in name) or ("strip_crossing" in name)
 
 
-@pytest.mark.parametrize("component_name,port_names", _COMPONENTS_WITH_DATA_MODEL)
-def test_load_data_model_returns_data_model(component_name, port_names):
-    """_load_data_model returns a pf.DataModel instance for every valid CSV."""
-    dm = _load_data_model(component_name, port_names)
-    assert isinstance(dm, pf.DataModel)
-
-
-@pytest.mark.parametrize("component_name,port_names", _COMPONENTS_WITH_DATA_MODEL)
-def test_data_model_key_count(component_name, port_names):
-    """DataModel contains N² S-parameter keys for an N-port component."""
-    dm = _load_data_model(component_name, port_names)
-    n_ports = len(port_names)
-    assert len(dm.keys) == n_ports**2, (
-        f"{component_name}: expected {n_ports**2} keys, got {len(dm.keys)}"
-    )
-
-
-@pytest.mark.parametrize("component_name,port_names", _COMPONENTS_WITH_DATA_MODEL)
-def test_data_model_port_keys_use_component_names(component_name, port_names):
-    """All S-parameter keys reference the supplied component port names."""
-    dm = _load_data_model(component_name, port_names)
-    expected_port_strs = {f"{p}@0" for p in port_names}
-    for in_port, out_port in dm.keys:
-        assert in_port in expected_port_strs, (
-            f"{component_name}: unexpected in-port key '{in_port}'"
-        )
-        assert out_port in expected_port_strs, (
-            f"{component_name}: unexpected out-port key '{out_port}'"
-        )
-
-
-@pytest.mark.parametrize("component_name,port_names", _COMPONENTS_WITH_DATA_MODEL)
-def test_data_model_reciprocity(component_name, port_names):
-    """S_ij ≈ S_ji for all port pairs (reciprocity of passive optical device).
-
-    Uses ``atol=2e-2`` to accommodate FDTD numerical noise between independent
-    port-excitation runs.
-    """
-    dm = _load_data_model(component_name, port_names)
-    s_arr = dm.s_array  # shape (N_params, N_freqs)
-    keys = dm.keys  # (in_port, out_port) -> flat index
-
-    for in_port, out_port in keys:
-        s_ij = s_arr[keys[(in_port, out_port)], :]
-        s_ji = s_arr[keys[(out_port, in_port)], :]
-        assert np.allclose(s_ij, s_ji, atol=2e-2), (
-            f"{component_name}: reciprocity violated for "
-            f"({in_port!r}, {out_port!r}): max diff = "
-            f"{np.max(np.abs(s_ij - s_ji)):.2e}"
-        )
-
-
-# ---------------------------------------------------------------------------
-# Component integration tests
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("name", [name for name, _ in _COMPONENTS_WITH_DATA_MODEL])
-def test_component_has_data_model(tech, name):
-    """Each applicable component exposes a 'Data' model."""
+@pytest.mark.parametrize("name", CELLS_WITH_DATA)
+def test_data_matches_cornerstone_csv(tech, name):
+    """The Data model holds exactly the S parameters of Cornerstone's CSV."""
     c = pdk.component(name, technology=tech)
-    assert "Data" in c.models, f"{name}: 'Data' model not found in {list(c.models.keys())}"
-    assert isinstance(c.models["Data"], pf.DataModel)
+    assert c.active_model_name == "Data"
+    s_matrix = c.models["Data"].parametric_kwargs["s_matrix"]
+    frequencies, elements = _csv_elements(name)
+    assert np.array_equal(s_matrix.frequencies, frequencies)
+    assert set(s_matrix.elements) == set(elements)
+    for key, values in elements.items():
+        assert np.array_equal(s_matrix.elements[key], values), key
 
 
-@pytest.mark.parametrize("name", [name for name, _ in _COMPONENTS_WITH_DATA_MODEL])
-def test_data_model_is_active(tech, name):
-    """The 'Data' model is the active model for each applicable component."""
-    c = pdk.component(name, technology=tech)
-    assert c.active_model.__class__.__name__ == "DataModel", (
-        f"{name}: active model is {c.active_model.__class__.__name__!r}, expected 'DataModel'"
-    )
-
-
-@pytest.mark.parametrize("name,port_names", _COMPONENTS_WITH_DATA_MODEL)
-def test_data_model_ports_exist_on_component(tech, name, port_names):
-    """The ports referenced by the 'Data' model exist on the component."""
-    c = pdk.component(name, technology=tech)
-    assert set(port_names) <= set(c.ports), f"{name}: {port_names} not all in {list(c.ports)}"
+@pytest.mark.parametrize("name", CELLS_WITH_DATA)
+def test_data_reciprocity(tech, name):
+    """S_ij ≈ S_ji: the cells are passive and reciprocal (within the data's FDTD noise)."""
+    elements = pdk.component(name, technology=tech).models["Data"].parametric_kwargs["s_matrix"]
+    elements = elements.elements
+    for (port_in, port_out), values in elements.items():
+        assert np.allclose(values, elements[(port_out, port_in)], atol=2e-2), (port_in, port_out)

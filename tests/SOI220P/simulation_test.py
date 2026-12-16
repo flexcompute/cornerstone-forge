@@ -9,7 +9,7 @@ import photonforge as pf
 import pytest
 
 from cornerstone_forge import SOI220P as pdk
-from cornerstone_forge.SOI220P._material_fits import medium_si, medium_sio2
+from cornerstone_forge.SOI220P.technology import _si, _sio2
 
 pytestmark = pytest.mark.simulation
 
@@ -25,7 +25,7 @@ _PORT_WAVELENGTHS = {
 @pytest.fixture(scope="module")
 def tech() -> pf.Technology:
     """Build the PDK technology once for the module."""
-    return pdk.soi220p_pdk()
+    return pdk.soi220p()
 
 
 @pytest.mark.parametrize("port_name", sorted(_PORT_WAVELENGTHS))
@@ -46,8 +46,8 @@ def test_fundamental_port_mode_is_guided_te(tech, port_name: str):
 
     n_eff = float(data.modes.n_eff.isel(f=0, mode_index=0))
     te_fraction = float(data.modes.pol_fraction.te.isel(f=0, mode_index=0))
-    n_sio2 = float(medium_sio2.nk_model(np.array([frequency]))[0][0])
-    n_si = float(medium_si.nk_model(np.array([frequency]))[0][0])
+    n_sio2 = float(_sio2.nk_model(np.array([frequency]))[0][0])
+    n_si = float(_si.nk_model(np.array([frequency]))[0][0])
 
     assert n_sio2 < n_eff < n_si, f"{port_name}: n_eff = {n_eff} not in ({n_sio2}, {n_si})"
     assert te_fraction > 0.9, f"{port_name}: TE fraction of mode 0 is {te_fraction}"
