@@ -60,7 +60,6 @@ docs = [
 
 [project.entry-points."photonforge.pdk"]
 "Cornerstone SOI220P" = "cornerstone_forge.SOI220P"
-"Cornerstone SOI220A" = "cornerstone_forge.SOI220A"
 
 [tool.setuptools.packages.find]
 include = ["cornerstone_forge*"]

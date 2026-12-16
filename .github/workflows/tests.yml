@@ -52,4 +52,4 @@ jobs:
           python -m venv "$RUNNER_TEMP/wheel-test"
           "$RUNNER_TEMP/wheel-test/bin/python" -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/wheel-test/bin/python" -c "from cornerstone_forge import SOI220P as cs; cs.soi220p_pdk()"
+          "$RUNNER_TEMP/wheel-test/bin/python" -c "from cornerstone_forge import SOI220P as cs; cs.component(cs.component_names[0], cs.soi220p())"

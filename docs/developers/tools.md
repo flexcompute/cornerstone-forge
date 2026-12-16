@@ -14,9 +14,7 @@ the package metadata, dependencies and tool configuration.
 ```
 cornerstone-forge/              ← project root (pyproject.toml)
 └── cornerstone_forge/
-    ├── SOI220P/                ← PDK subpackage
-    ├── SOI220A/, SOI340/, ...  ← placeholder subpackages (coming soon)
-    └── si_220nm_passive/       ← deprecated, use SOI220P
+    └── SOI220P/                ← PDK subpackage
 ```
 
 Tool dependencies are grouped in optional extras:

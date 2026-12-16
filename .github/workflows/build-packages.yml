@@ -63,9 +63,8 @@ jobs:
           assert version("cornerstone-forge") == cornerstone_forge.__version__
           pdks = {entry.name: entry.value for entry in entry_points(group="photonforge.pdk")}
           assert pdks.get("Cornerstone SOI220P") == "cornerstone_forge.SOI220P", pdks
-          assert pdks.get("Cornerstone SOI220A") == "cornerstone_forge.SOI220A", pdks
 
-          technology = SOI220P.soi220p_pdk()
+          technology = SOI220P.soi220p()
           for name in SOI220P.component_names:
               SOI220P.component(name, technology=technology)
           print(f"{len(SOI220P.component_names)} SOI220P components load from the wheel")

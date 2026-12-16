@@ -2,7 +2,7 @@
 
 [PhotonForge](https://docs.flexcompute.com/projects/photonforge/en/latest/) implementation of [Cornerstone's silicon photonics PDKs](https://github.com/cornerstone-uos/cornerstone-pdk).
 
-The `cornerstone-forge` package bundles one subpackage per Cornerstone technology. Each subpackage provides a parametric `pf.Technology` definition and a pre-loaded component catalogue that plug directly into PhotonForge's simulation and layout environment.
+The `cornerstone-forge` package has one subpackage per Cornerstone technology. Each subpackage provides a parametric `pf.Technology` and the library of Cornerstone's cells, ready for PhotonForge's layout and simulation tools.
 
 **Documentation:** <https://flexcompute.github.io/cornerstone-forge/>
 
@@ -13,15 +13,9 @@ The `cornerstone-forge` package bundles one subpackage per Cornerstone technolog
 | Subpackage | Technology | Bands | Status |
 |------------|-----------|-------|--------|
 | `cornerstone_forge.SOI220P` | SOI 220 nm — passive, with heaters | O-band (1310 nm), C-band (1550 nm) | Available |
-| `cornerstone_forge.SOI220A` | SOI 220 nm — active | — | Coming soon |
-| `cornerstone_forge.SOI340` | SOI 340 nm — passive, with heaters | — | Coming soon |
-| `cornerstone_forge.SOI500` | SOI 500 nm — passive, with heaters | — | Coming soon |
-| `cornerstone_forge.SiN200` | SiN 200 nm, with heaters (visible) | — | Coming soon |
-| `cornerstone_forge.SiN300` | SiN 300 nm, with heaters | — | Coming soon |
-| `cornerstone_forge.Si_sus_bias` | Suspended Si (3.8 µm) | — | Coming soon |
-| `cornerstone_forge.Ge_on_Si` | Germanium on silicon (mid-IR) | — | Coming soon |
 
-> **Note** — `cornerstone_forge.si_220nm_passive` is deprecated: Cornerstone replaced the SI 220 nm passive PDK with SOI220P. Use `cornerstone_forge.SOI220P` instead.
+Cornerstone's other platforms (SOI220A, SOI340, SOI500, SiN200, SiN300, suspended Si and
+Ge-on-Si) are not available yet.
 
 ---
 
@@ -129,9 +123,7 @@ cornerstone-forge/
 │   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
 ├── .github/workflows/              # CI: tests, documentation website, PyPI releases
 ├── cornerstone_forge/
-│   ├── SOI220P/                    # SOI 220 nm passive PDK
-│   ├── si_220nm_passive/           # Deprecated, use SOI220P
-│   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)
+│   └── SOI220P/                    # SOI 220 nm passive PDK
 ├── tests/                          # conftest.py: opt-in cloud simulations
 │   └── SOI220P/
 └── tools/
