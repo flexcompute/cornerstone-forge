@@ -17,12 +17,6 @@ Once published, a single package will provide every PDK:
 pip install cornerstone-forge
 ```
 
-Or with uv:
-
-```bash
-uv add cornerstone-forge
-```
-
 ---
 
 ## In the meantime

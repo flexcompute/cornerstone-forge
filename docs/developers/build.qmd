@@ -2,7 +2,8 @@
 title: "Build & Workflow Reference"
 ---
 
-Common day-to-day commands for working on Cornerstone Forge.
+Common day-to-day commands for working on Cornerstone Forge. They assume the virtual
+environment from [Contributor Installation](installation.qmd) is active.
 
 ---
 
@@ -10,16 +11,16 @@ Common day-to-day commands for working on Cornerstone Forge.
 
 ```bash
 # All PDKs
-uv run pytest
+pytest
 
 # Single PDK
-uv run pytest tests/SOI220P/
+pytest tests/SOI220P/
 
 # Verbose with test names
-uv run pytest -v
+pytest -v
 
 # Stop on first failure
-uv run pytest -x
+pytest -x
 ```
 
 ---
@@ -28,22 +29,22 @@ uv run pytest -x
 
 ```bash
 # Check for lint issues
-uv run ruff check .
+ruff check .
 
 # Auto-fix safe issues
-uv run ruff check --fix .
+ruff check --fix .
 
 # Format all files
-uv run ruff format .
+ruff format .
 
 # Check formatting without writing changes
-uv run ruff format --check .
+ruff format --check .
 ```
 
 Run both together (same as pre-commit):
 
 ```bash
-uv run pre-commit run --all-files
+pre-commit run --all-files
 ```
 
 ---
@@ -52,38 +53,35 @@ uv run pre-commit run --all-files
 
 The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
 executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`notebooks` dependency group and the Quarto CLI.
+`notebooks` extra and the Quarto CLI.
 
 ```bash
 # Live preview with hot-reload
-uv run --group notebooks quarto preview
+quarto preview
 
 # Build the static site to build/
-uv run --group notebooks quarto render
+quarto render
 ```
 
 The built site is written to `build/`. This directory is git-ignored.
 
 ---
 
-## uv cheatsheet
+## pip cheatsheet
 
 | Task | Command |
 |------|---------|
-| Install all deps (dev + notebooks) | `uv sync --group dev --group notebooks` |
-| Add a runtime dep | `uv add <pkg>` |
-| Add a dev dep | `uv add --group dev <pkg>` |
-| Add a notebooks or docs dep | `uv add --group notebooks <pkg>` |
-| Build the wheel and sdist | `uv build` |
-| Remove a dep | `uv remove <pkg>` |
-| Update all deps | `uv lock --upgrade` |
-| Show installed packages | `uv pip list` |
+| Install the package and all tools | `pip install -e ".[test,dev,notebooks]"` |
+| Add a runtime dep | add it to `dependencies` in `pyproject.toml`, then `pip install -e .` |
+| Add a tool dep | add it to the matching extra in `[project.optional-dependencies]` |
+| Build the wheel and sdist | `python -m build` (needs `pip install build`) |
+| Show installed packages | `pip list` |
 
 ---
 
 ## Adding a new PDK
 
-Each PDK is a subpackage of `cornerstone_forge`; no packaging changes are needed.
+Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerstone-forge` package.
 
 1. Create the subpackage, following the structure of `SOI220P`:
 
@@ -101,11 +99,17 @@ Each PDK is a subpackage of `cornerstone_forge`; no packaging changes are needed
 
     Users then import it with `from cornerstone_forge import <technology>`.
 
-2. Add its tests under `tests/<technology>/`. Test module names may repeat those of other PDKs
+2. Declare it in `pyproject.toml`:
+    - an entry point under `[project.entry-points."photonforge.pdk"]`, so that PhotonForge's
+      LiveViewer lists it;
+    - its data files (GDS, YAML, CSV, ...) under `[tool.setuptools.package-data]`. setuptools only
+      ships the non-Python files listed there.
+
+3. Add its tests under `tests/<technology>/`. Test module names may repeat those of other PDKs
    (e.g. `technology_test.py`) because pytest runs in `importlib` import mode.
 
-3. Put example notebooks (Quarto `.qmd` files, see [Notebooks](notebooks.qmd)) under
+4. Put example notebooks (Quarto `.qmd` files, see [Notebooks](notebooks.qmd)) under
    `notebooks/<technology>/`, and any development-only scripts or source data (not shipped in
    the wheel) under `tools/<technology>/`.
 
-4. Add a documentation page at `docs/pdks/<technology>.qmd` and add it to the PDKs menu in `_quarto.yml`.
+5. Add a documentation page at `docs/pdks/<technology>.qmd` and add it to the PDKs menu in `_quarto.yml`.

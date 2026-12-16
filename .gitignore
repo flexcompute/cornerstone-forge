@@ -4,6 +4,7 @@ notebooks/*/data/
 **/.ipynb_checkpoints
 .DS_Store
 dist/
+*.egg-info/
 
 # Quarto render output
 .quarto/

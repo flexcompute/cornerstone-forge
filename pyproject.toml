@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "cornerstone-forge"
 version = "0.3.1"
@@ -14,12 +18,14 @@ dependencies = [
     "tidy3d>=2.10",
 ]
 
-[dependency-groups]
+[project.optional-dependencies]
+test = [
+    "pytest>=9.0.3",
+    "tomli>=2.0.1; python_version < '3.11'",
+]
 dev = [
     "pre-commit>=4.6.0",
-    "pytest>=9.0.3",
-    "ruff>=0.15.12",
-    "tomli>=2.0.1; python_version < '3.11'",
+    "ruff==0.14.1",
 ]
 notebooks = [
     "ipykernel>=7.3.0",
@@ -28,15 +34,20 @@ notebooks = [
     "tidy3d-extras>=2.12.1",
 ]
 
-[build-system]
-requires = ["uv_build>=0.11.7,<0.12.0"]
-build-backend = "uv_build"
+[project.entry-points."photonforge.pdk"]
+"Cornerstone SOI220P" = "cornerstone_forge.SOI220P"
+"Cornerstone SOI220A" = "cornerstone_forge.SOI220A"
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+"cornerstone_forge.SOI220P" = ["gds/*.gds", "gds/*.yaml", "data/sparams/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib"]
-
 
 [tool.ruff]
 target-version = "py310"
@@ -72,7 +83,3 @@ extend-ignore = [
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-[project.entry-points."photonforge.pdk"]
-"Cornerstone SOI220P" = "cornerstone_forge.SOI220P"
-"Cornerstone SOI220A" = "cornerstone_forge.SOI220A"

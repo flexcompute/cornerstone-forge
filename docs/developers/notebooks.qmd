@@ -13,7 +13,7 @@ diffs stay small and reviewable.
 
 ### 1 — Install the Quarto CLI
 
-Quarto is a standalone command-line tool and is **not** installed by uv. Download the installer for
+Quarto is a standalone command-line tool and is **not** installed by pip. Download the installer for
 your platform from the [Quarto website](https://quarto.org/docs/get-started/) and check that it is on
 your `PATH`:
 
@@ -23,23 +23,17 @@ quarto --version
 
 ### 2 — Install the notebook dependencies
 
-The `notebooks` dependency group installs the Jupyter kernel (`ipykernel`) and the libraries Quarto
-uses to execute Python chunks into the project's `.venv/`:
+The `notebooks` extra installs the Jupyter kernel (`ipykernel`) and the libraries Quarto uses to
+execute Python chunks into the project's `.venv/`:
 
 ```bash
-uv sync --group dev --group notebooks
+pip install -e ".[notebooks]"
 ```
-
-::: {.callout-warning}
-`uv sync` removes packages that aren't part of the groups you request. Running a plain
-`uv sync --group dev` afterwards uninstalls the notebook dependencies again; include
-`--group notebooks` whenever you sync.
-:::
 
 Check that Quarto finds the project's Python and Jupyter:
 
 ```bash
-uv run --group notebooks quarto check jupyter
+quarto check jupyter
 ```
 
 The reported Python path must be `<repo>/.venv/bin/python3` (on Windows, `<repo>\.venv\Scripts\python.exe`).
@@ -72,18 +66,18 @@ interpreter is selected: repeat step 2.
 
 ## Rendering from the command line
 
-Run Quarto through `uv run` so that it uses the project's `.venv/`:
+Activate the project's `.venv/` first, so that Quarto uses its Python:
 
 ```bash
 # Live preview in the browser, re-rendered on save
-uv run --group notebooks quarto preview notebooks/SOI220P/example-design.qmd
+quarto preview notebooks/SOI220P/example-design.qmd
 
 # Render to HTML once
-uv run --group notebooks quarto render notebooks/SOI220P/example-design.qmd
+quarto render notebooks/SOI220P/example-design.qmd
 ```
 
-`uv run` puts `.venv/bin` first on the `PATH`, so Quarto picks up the project's Python. Outside
-`uv run`, you can point Quarto at it explicitly with `export QUARTO_PYTHON=.venv/bin/python`.
+Activation puts `.venv/bin` first on the `PATH`, so Quarto picks up the project's Python. You can
+also point Quarto at it explicitly with `export QUARTO_PYTHON=.venv/bin/python`.
 
 Rendered files (`*.html`, `*_files/`, `.quarto/`) are git-ignored.
 

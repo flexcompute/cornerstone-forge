@@ -6,11 +6,12 @@ This page describes the tools used to develop, test, and document Cornerstone Fo
 
 ---
 
-## uv
+## pip and setuptools
 
-[uv](https://docs.astral.sh/uv/) is an extremely fast Python package and project manager used for all dependency management in this project.
-
-Cornerstone Forge is a single **uv project** that builds one distribution, `cornerstone-forge`. Each Cornerstone technology is a subpackage of `cornerstone_forge`, and the root `pyproject.toml` holds the package metadata, dependencies and tool configuration.
+Cornerstone Forge is a single Python package, `cornerstone-forge`, built with
+[setuptools](https://setuptools.pypa.io/) and installed with pip into a virtual environment. Each
+Cornerstone technology is a subpackage of `cornerstone_forge`, and the root `pyproject.toml` holds
+the package metadata, dependencies and tool configuration.
 
 ```
 cornerstone-forge/              ← project root (pyproject.toml)
@@ -20,16 +21,22 @@ cornerstone-forge/              ← project root (pyproject.toml)
     └── si_220nm_passive/       ← deprecated, use SOI220P
 ```
 
-Key commands:
+Tool dependencies are grouped in optional extras:
+
+| Extra | Contents |
+|-------|----------|
+| `test` | pytest |
+| `dev` | ruff, pre-commit |
+| `notebooks` | Jupyter kernel and notebook dependencies, also used to build the documentation |
+
+Key commands (inside the activated `.venv/`):
 
 | Command | Purpose |
 |---------|---------|
-| `uv sync` | Install all main dependencies |
-| `uv sync --group dev` | Include development tools |
-| `uv sync --group notebooks` | Include the Jupyter kernel and Quarto execution dependencies for the notebooks and the documentation |
-| `uv sync --group dev --group notebooks` | Full contributor setup |
-| `uv run <cmd>` | Run a command inside the project environment |
-| `uv add --group dev <pkg>` | Add a dev dependency |
+| `pip install -e .` | Install the package and its runtime dependencies in editable mode |
+| `pip install -e ".[test,dev]"` | Contributor setup |
+| `pip install -e ".[test,dev,notebooks]"` | Everything |
+| `python -m build` | Build the wheel and sdist into `dist/` (needs `pip install build`) |
 
 ---
 
@@ -41,20 +48,22 @@ Active hooks:
 
 | Hook | Tool | What it does |
 |------|------|-------------|
-| `isort` | isort 5 | Sorts import blocks (black-compatible profile) |
 | `ruff-check` | ruff | Lints Python files and auto-fixes safe issues |
 | `ruff-format` | ruff | Formats Python files |
+
+The hooks come from [ruff-pre-commit](https://github.com/astral-sh/ruff-pre-commit), pinned to the
+same ruff version as the `dev` extra, so they need no virtual environment.
 
 Install the hooks after cloning:
 
 ```bash
-uv run pre-commit install
+pre-commit install
 ```
 
 Run manually against all files:
 
 ```bash
-uv run pre-commit run --all-files
+pre-commit run --all-files
 ```
 
 ---
@@ -66,10 +75,10 @@ uv run pre-commit run --all-files
 Enabled rule sets include `D` (Google-style docstrings), `E`/`W` (pycodestyle), `F` (pyflakes), `B` (bugbear), `I` (isort), `UP` (pyupgrade), and several others.
 
 ```bash
-uv run ruff check .          # lint
-uv run ruff check --fix .    # lint and auto-fix
-uv run ruff format .         # format
-uv run ruff format --check . # check formatting without writing
+ruff check .          # lint
+ruff check --fix .    # lint and auto-fix
+ruff format .         # format
+ruff format --check . # check formatting without writing
 ```
 
 ---
@@ -79,9 +88,9 @@ uv run ruff format --check . # check formatting without writing
 [pytest](https://docs.pytest.org/) is the test runner. Tests live in `tests/`, with one directory per PDK subpackage (e.g. `tests/SOI220P/`).
 
 ```bash
-uv run pytest                          # run all tests
-uv run pytest tests/SOI220P/  # run one PDK's tests
-uv run pytest -v                       # verbose output
+pytest                         # run all tests
+pytest tests/SOI220P/          # run one PDK's tests
+pytest -v                      # verbose output
 ```
 
 Test files follow the `*_test.py` naming convention and are organised by topic:
@@ -99,14 +108,14 @@ Test files follow the `*_test.py` naming convention and are organised by topic:
 [Quarto](https://quarto.org/) is used for the notebooks in `notebooks/<technology>/`, written as
 `.qmd` files, and for this documentation website. The Quarto CLI is installed separately from the
 [Quarto website](https://quarto.org/docs/get-started/); the Python side (Jupyter kernel) comes from
-the `notebooks` dependency group. In VS Code, use the
+the `notebooks` extra. In VS Code, use the
 [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) with the
 `.venv/` interpreter selected.
 
 ```bash
-uv run --group notebooks quarto check jupyter                 # verify Quarto uses .venv/
-uv run --group notebooks quarto preview <path/to/file>.qmd    # live preview
-uv run --group notebooks quarto render <path/to/file>.qmd     # render to HTML
+quarto check jupyter                 # verify Quarto uses .venv/
+quarto preview <path/to/file>.qmd    # live preview
+quarto render <path/to/file>.qmd     # render to HTML
 ```
 
 See [Notebooks](notebooks.qmd) for the full setup and workflow.
@@ -117,9 +126,9 @@ See [Notebooks](notebooks.qmd) for the full setup and workflow.
 
 The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
 executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`notebooks` dependency group and the Quarto CLI.
+`notebooks` extra and the Quarto CLI.
 
 ```bash
-uv run --group notebooks quarto preview   # live preview of the website
-uv run --group notebooks quarto render    # build the static site to build/
+quarto preview   # live preview of the website
+quarto render    # build the static site to build/
 ```
