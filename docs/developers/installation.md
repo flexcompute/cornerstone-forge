@@ -1,6 +1,4 @@
----
-title: "Contributor Installation"
----
+# Contributor Installation
 
 Follow these steps to set up a local development environment for Cornerstone Forge.
 
@@ -44,14 +42,13 @@ This installs:
 - Test and development tools (pytest, ruff, pre-commit)
 
 To edit and run the notebooks, install the notebook dependencies (see
-[Notebooks](notebooks.qmd) for the full setup, including VS Code):
+[Notebooks](notebooks.md) for the full setup, including VS Code):
 
 ```bash
 pip install -e ".[test,dev,notebooks]"
 ```
 
-To build the documentation website, install the `docs` extra and the
-[Quarto CLI](https://quarto.org/docs/get-started/):
+To build the documentation website, install the `docs` extra:
 
 ```bash
 pip install -e ".[test,dev,docs]"
@@ -88,13 +85,14 @@ ruff format --check .
 
 ## 5 — (Optional) Preview the documentation
 
-With the [Quarto CLI](https://quarto.org/docs/get-started/) and the `docs` extra installed:
+With the `docs` extra installed:
 
 ```bash
-quarto preview
+mkdocs serve
 ```
 
-Quarto opens the website in your browser and reloads it when a page changes.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser; the preview reloads when a
+page changes.
 
 ---
 

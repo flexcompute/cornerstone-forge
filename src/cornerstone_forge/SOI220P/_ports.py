@@ -8,8 +8,7 @@ The limits (centred on the Si core) and widths of the optical port specs are the
 domains on which every mode of the spec has converged: its effective index is within 1e-3 of the
 one solved on a 4 um reference domain, and its field decays at the domain boundaries (less than
 1% of its energy on the edges, Tidy3D's own check). They come from a convergence study with the
-local Tidy3D mode solver (see ``notebooks/SOI220P/optical_ports_boundary_web.ipynb``), exported to
-``notebooks/SOI220P/outputs/optimal_port_specs.json``.
+local Tidy3D mode solver: ``docs/notebooks/SOI220P/optical_ports_boundary_web.ipynb``.
 
 The multimode cross-sections set a target neff, from a mode solve of their fundamental TE mode,
 to select that mode among the many the wide waveguides support.

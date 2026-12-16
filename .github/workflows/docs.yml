@@ -22,26 +22,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
-        id: python
         with:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      # The website executes the Python cells of the documentation pages, so it needs the package
-      # and a Jupyter kernel. The notebooks are stored executed and rendered from their outputs.
-      - name: Install the package and the docs dependencies
+      - name: Install the docs dependencies
         run: python -m pip install ".[docs]"
 
-      - name: Install Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
-        with:
-          version: 1.10.19
-
+      # The notebooks are stored executed and rendered from their outputs: nothing runs here.
       - name: Build documentation
-        run: quarto render
-        env:
-          QUARTO_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: mkdocs build --strict
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3

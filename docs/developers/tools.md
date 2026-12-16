@@ -1,6 +1,4 @@
----
-title: "Developer Tools"
----
+# Developer Tools
 
 This page describes the tools used to develop, test, and document Cornerstone Forge.
 
@@ -28,7 +26,7 @@ Tool dependencies are grouped in optional extras:
 | `test` | pytest |
 | `dev` | ruff, pre-commit |
 | `notebooks` | Jupyter kernel, nbconvert, `tidy3d-extras` and the libraries the notebooks import |
-| `docs` | What Quarto needs to build the documentation website |
+| `docs` | MkDocs, the Material theme and mkdocs-jupyter, to build the documentation website |
 
 Key commands (inside the activated `.venv/`):
 
@@ -129,7 +127,7 @@ The simulation tests need a Tidy3D API key. CI has none and never runs them.
 
 ## Jupyter
 
-The notebooks in `notebooks/<technology>/` are [Jupyter](https://jupyter.org/) notebooks
+The notebooks in `docs/notebooks/<technology>/` are [Jupyter](https://jupyter.org/) notebooks
 (`.ipynb`), stored executed with their outputs. The `notebooks` extra installs the Jupyter kernel,
 nbconvert, `tidy3d-extras` (local mode solver) and the libraries the notebooks import. Edit them in
 VS Code (Python and Jupyter extensions, with the `.venv/` interpreter selected) or any other Jupyter
@@ -143,19 +141,19 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
     <path/to/notebook>.ipynb
 ```
 
-See [Notebooks](notebooks.qmd) for what each option does and the full workflow.
+See [Notebooks](notebooks.md) for what each option does and the full workflow.
 
 ---
 
 ## Documentation website
 
-The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`, built with the
-Quarto CLI (installed separately from the [Quarto website](https://quarto.org/docs/get-started/)).
-Rendering executes the Python cells of the documentation pages (e.g. the PDK reference), so it
-needs the `docs` extra. The notebooks are rendered from their stored outputs: Quarto does not
-execute `.ipynb` files.
+The website is built with [MkDocs](https://www.mkdocs.org/) and the
+[Material theme](https://squidfunk.github.io/mkdocs-material/), configured in `mkdocs.yml`, from the
+Markdown pages and notebooks in `docs/`. [mkdocs-jupyter](https://github.com/danielfrg/mkdocs-jupyter)
+renders the notebooks from their stored outputs, without running them, so the build needs only the
+`docs` extra: no Tidy3D API key, and not even `cornerstone_forge` itself.
 
 ```bash
-quarto preview   # live preview of the website
-quarto render    # build the static site to build/
+mkdocs serve           # live preview at http://127.0.0.1:8000
+mkdocs build --strict  # build the static site to build/, as CI does
 ```

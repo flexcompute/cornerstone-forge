@@ -1,9 +1,7 @@
----
-title: "Build & Workflow Reference"
----
+# Build & Workflow Reference
 
 Common day-to-day commands for working on Cornerstone Forge. They assume the virtual
-environment from [Contributor Installation](installation.qmd) is active.
+environment from [Contributor Installation](installation.md) is active.
 
 ---
 
@@ -27,7 +25,7 @@ pytest --run-simulations
 ```
 
 Tests that submit Tidy3D cloud jobs are marked `simulation` and skipped by default; see
-[Developer Tools](tools.qmd#simulation-tests-are-opt-in).
+[Developer Tools](tools.md#simulation-tests-are-opt-in).
 
 ---
 
@@ -57,16 +55,16 @@ pre-commit run --all-files
 
 ## Building the documentation
 
-The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
-executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`docs` extra and the Quarto CLI. The notebooks are rendered from their stored outputs.
+The website is built with [MkDocs](https://www.mkdocs.org/), configured in `mkdocs.yml`, from the
+Markdown pages and notebooks in `docs/`. It needs the `docs` extra. The notebooks are rendered from
+their stored outputs, so building the website runs nothing.
 
 ```bash
 # Live preview with hot-reload
-quarto preview
+mkdocs serve
 
-# Build the static site to build/
-quarto render
+# Build the static site to build/, failing on any warning (as CI does)
+mkdocs build --strict
 ```
 
 The built site is written to `build/`. This directory is git-ignored.
@@ -91,8 +89,8 @@ Releases are published to [PyPI](https://pypi.org/project/cornerstone-forge/) by
 `build-packages.yml` workflow, with trusted publishing: no API token is stored in the repository.
 
 1. Set the new `version` in `pyproject.toml`, following
-   [PEP 440](https://peps.python.org/pep-0440/) (e.g. `0.4.0`, or `0.4.0a0` for an alpha), add its
-   release notes under `docs/releases/`, and merge to `main`.
+   [PEP 440](https://peps.python.org/pep-0440/) (e.g. `0.4.0`, or `0.4.0a0` for an alpha), turn the
+   **Unreleased** section of `CHANGELOG.md` into a section for the new version, and merge to `main`.
 2. Tag the merge commit with the version and push the tag:
 
     ```bash
@@ -135,8 +133,9 @@ Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerston
 3. Add its tests under `tests/<technology>/`. Test module names may repeat those of other PDKs
    (e.g. `technology_test.py`) because pytest runs in `importlib` import mode.
 
-4. Put example notebooks (executed Jupyter `.ipynb` files, see [Notebooks](notebooks.qmd)) under
-   `notebooks/<technology>/`, and any development-only scripts or source data (not shipped in
-   the wheel) under `tools/<technology>/`.
+4. Put example notebooks (executed Jupyter `.ipynb` files, see [Notebooks](notebooks.md)) under
+   `docs/notebooks/<technology>/`, and any development-only scripts, tools or source data (not
+   shipped in the wheel) under `tools/<technology>/`.
 
-5. Add a documentation page at `docs/pdks/<technology>.qmd` and add it to the PDKs menu in `_quarto.yml`.
+5. Add a reference page at `docs/pdks/<technology>.md` (or an executed `.ipynb`, as for SOI220P),
+   and add it and the notebooks to the `nav` of `mkdocs.yml`.

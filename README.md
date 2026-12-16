@@ -60,7 +60,6 @@ print(list(mmi.ports.keys()))  # ['P1', 'P2', 'P3']
 
 - Python ≥ 3.10
 - Git
-- [Quarto CLI](https://quarto.org/docs/get-started/) (only needed to build the documentation website)
 
 ### Steps
 
@@ -84,7 +83,7 @@ pytest
 ```
 
 > **Note** — The optional extras are `test`, `dev` (ruff, pre-commit), `notebooks` (Jupyter,
-> nbconvert, `tidy3d-extras`) and `docs` (to build the documentation website with Quarto). Combine
+> nbconvert, `tidy3d-extras`) and `docs` (MkDocs, to build the documentation website). Combine
 > them as needed, e.g. `pip install -e ".[test,dev,notebooks]"`.
 
 ### Common commands
@@ -95,14 +94,14 @@ pytest
 | Run tests, cloud simulations included (uses FlexCredits) | `pytest --run-simulations` |
 | Lint | `ruff check .` |
 | Format | `ruff format .` |
-| Preview docs | `quarto preview` |
-| Build docs | `quarto render` |
+| Preview docs | `mkdocs serve` |
+| Build docs | `mkdocs build --strict` |
 
 ### Notebooks
 
-The notebooks in `notebooks/<technology>/` are Jupyter notebooks (`.ipynb`), stored executed with
-their outputs, so they can be read, and published on the documentation website, without running
-anything.
+The notebooks in `docs/notebooks/<technology>/` are Jupyter notebooks (`.ipynb`), stored executed
+with their outputs, so they can be read, and published on the documentation website, without
+running anything.
 
 > **Note** — Running a notebook submits Tidy3D cloud simulations (which consume FlexCredits) or
 > solves modes locally with `tidy3d-extras` (which needs a Tidy3D API key); each notebook says which
@@ -115,19 +114,18 @@ anything.
 ```
 cornerstone-forge/
 ├── pyproject.toml                  # cornerstone-forge project config
-├── _quarto.yml                     # Documentation website (Quarto)
-├── docs/
-│   └── pdks/                       # One reference page per PDK
+├── mkdocs.yml                      # Documentation website (MkDocs)
+├── docs/                           # Documentation website sources
+│   ├── pdks/                       # One reference page per PDK
+│   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
 ├── src/cornerstone_forge/
 │   ├── SOI220P/                    # SOI 220 nm passive PDK
 │   ├── si_220nm_passive/           # Deprecated, use SOI220P
 │   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)
 ├── tests/
 │   └── SOI220P/
-├── notebooks/                      # Executed Jupyter notebooks (.ipynb)
-│   └── SOI220P/
 └── tools/
-    └── SOI220P/                    # Dev-only scripts and source data (not shipped)
+    └── SOI220P/                    # Dev-only scripts, tools and source data (not shipped)
 ```
 
 ---

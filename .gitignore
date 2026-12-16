@@ -1,16 +1,9 @@
 **/__pycache__/
 build/
-notebooks/*/data/
+docs/notebooks/*/data/
 **/.ipynb_checkpoints
 .DS_Store
 dist/
 *.egg-info/
 
-# Quarto render output
-.quarto/
-notebooks/**/*.html
-notebooks/**/*_files/
-
-**/*.quarto_ipynb
-
-/.quarto/
+.cache/

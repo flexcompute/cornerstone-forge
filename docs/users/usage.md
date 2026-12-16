@@ -1,10 +1,7 @@
----
-title: "Usage"
----
+# Usage
 
-::: {.callout-warning title="Coming soon"}
-Full usage documentation is coming soon.
-:::
+!!! warning "Coming soon"
+    Full usage documentation is coming soon.
 
 ---
 
@@ -25,4 +22,4 @@ mmi = pdk.component("SOI220_1550nm_TE_strip_1x2_MMI")
 print(list(mmi.ports.keys()))   # ['P1', 'P2', 'P3']
 ```
 
-For the full component catalogue and technology API, see the [PDK reference](../pdks/SOI220P.qmd).
+For the full component catalogue and technology API, see the [PDK reference](../pdks/SOI220P.ipynb).

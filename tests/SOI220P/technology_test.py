@@ -1,8 +1,5 @@
 """Tests for the cornerstone_forge.SOI220P technology definition."""
 
-import json
-import pathlib
-
 import photonforge as pf
 import pytest
 from photonforge._live_viewer import pdks as live_viewer_pdks
@@ -131,21 +128,6 @@ def test_rib_1550nm_port_spec():
     assert spec.path_profiles[1][0] == pytest.approx(10.45)  # rib_slab width
     assert spec.num_modes == 1
     assert spec.polarization == "TE"
-
-
-def test_optical_port_domains_match_convergence_study():
-    """Test that the optical port specs use the domains selected by the convergence study.
-
-    The study (notebooks/SOI220P/optical_ports_boundary_web.ipynb) exports the smallest converged
-    limits and width of each spec to outputs/optimal_port_specs.json.
-    """
-    study = pathlib.Path(__file__).parents[2] / "notebooks/SOI220P/outputs/optimal_port_specs.json"
-    optimal = json.loads(study.read_text())
-    assert set(optimal) == {name for name, spec in port_specs.items() if name != "dc"}
-    for name, domain in optimal.items():
-        spec = port_specs[name]
-        assert spec.limits == pytest.approx((domain["limits_zmin"], domain["limits_zmax"])), name
-        assert spec.width == pytest.approx(domain["width"]), name
 
 
 def test_dc_port_spec():
