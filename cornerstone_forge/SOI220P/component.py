@@ -1,49 +1,75 @@
-"""Defines a function to load components from the default PDK library."""
+"""Library cells of Cornerstone's SOI220P PDK."""
 
 import warnings
+from importlib.resources import as_file, files
 
+import numpy as np
 import photonforge as pf
 
-from .allband import component_names as allband_component_names
-from .allband import components as allband_components
-from .cband import component_names as cband_component_names
-from .cband import components as cband_components
-from .oband import component_names as oband_component_names
-from .oband import components as oband_components
+from ._component_data import _component_data
 
-components = oband_components | cband_components | allband_components
-component_names = oband_component_names + cband_component_names + allband_component_names
+component_names = tuple(sorted(_component_data))
+
+# Height of the fiber (Gaussian) ports below the top of the top oxide: in the cladding, where the
+# coupling angle of the cell data is defined
+_FIBER_PORT_DEPTH = 0.5
 
 
-def component(cell_name: str, technology: pf.Technology | None = None, **kwargs) -> pf.Component:
-    """Load a component from the default PDK library.
+def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Component:
+    """Load a cell from the SOI220P library.
 
     Args:
-        cell_name (str): Name of the component to load.
-        technology (Technology): Technology for the created component.
-        **kwargs: Additional keyword arguments to pass to the component factory function.
+        cell_name: Name of the cell. The tuple ``component_names`` lists all cells.
+        technology: Component technology. If ``None``, the default technology is used.
 
     Returns:
-        Component: Component loaded from the default PDK library.
-
-    Note:
-        The available component names are listed in the module-level tuple
-        ``component_names``.
+        Component with the cell layout and ports. Fiber ports are Gaussian beams in the top
+        oxide, named ``FP<name>``. Passive cells carry a ``"Tidy3D"`` model; those with
+        Cornerstone's S-parameter data also carry a ``"Data"`` model, which is the active one.
     """
+    data = _component_data.get(cell_name)
+    if data is None:
+        raise ValueError(f"Cell name {cell_name!r} does not exist in the SOI220P library.")
+
     if technology is None:
         technology = pf.config.default_technology
         if not technology.name.startswith("Cornerstone SOI220P"):
             warnings.warn(
-                f"Current default technology {technology.name} does not seem compatible with the "
-                f"cornerstone-SOI220P-forge component library",
+                f"Current default technology {technology.name!r} does not seem supported by the "
+                "SOI220P component library.",
                 RuntimeWarning,
                 2,
             )
 
-    if cell_name not in components:
-        raise ValueError(
-            f"Component '{cell_name}' not found in the library."
-            f" Available components: {component_names}"
-        )
+    library = files("cornerstone_forge.SOI220P") / "library"
+    with as_file(library / f"{cell_name}.gds") as path:
+        c = pf.load_layout(path, technology=technology, cell_names=[cell_name])[cell_name]
 
-    return components[cell_name](technology=technology, **kwargs)
+    for center, input_direction, spec_name, name in data["ports"]:
+        c.add_port(pf.Port(center, input_direction, technology.ports[spec_name]), name)
+
+    z = technology.parametric_kwargs.get("tox_thickness", 2.0) - _FIBER_PORT_DEPTH
+    for center, input_vector, waist_radius, polarization_angle, name in data["gaussian_ports"]:
+        port = pf.GaussianPort(
+            (*center, z), input_vector, waist_radius, polarization_angle=polarization_angle
+        )
+        c.add_port(port, name)
+
+    port_symmetries = data["port_symmetries"]
+    if port_symmetries is not None:
+        kwargs = {"port_symmetries": port_symmetries} if port_symmetries else {}
+        c.add_model(pf.Tidy3DModel(**kwargs), "Tidy3D")
+
+    port_names = data["s_matrix"]
+    if port_names is not None:
+        with as_file(library / f"{cell_name}.npz") as path, np.load(path) as npz:
+            f, s = npz["f"], npz["s"]
+        elements = {
+            (f"{port_in}@0", f"{port_out}@0"): s[:, j, i]
+            for i, port_in in enumerate(port_names)
+            for j, port_out in enumerate(port_names)
+            if s[:, j, i].any()
+        }
+        c.add_model(pf.DataModel(s_matrix=pf.SMatrix(f, elements)), "Data")
+
+    return c

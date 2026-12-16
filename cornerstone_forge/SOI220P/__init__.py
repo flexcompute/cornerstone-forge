@@ -1,28 +1,16 @@
 """This module contains the implementation of Cornerstone's SOI220P (SOI 220 nm passive) PDK."""
 
-from .component import (
-    allband_component_names,  # List of component names that are band-agnostic.
-    allband_components,  # Dictionary of band-agnostic component factory functions.
-    cband_component_names,  # List of component names specific to the C-band (1550 nm).
-    cband_components,  # Dictionary of C-band component factory functions.
-    component,  # This is the main entry point for users to access components by name.
-    component_names,  # A list of all available component names in the library.
-    components,  # A dictionary mapping component names to their factory functions.
-    oband_component_names,  # List of component names specific to the O-band (1310 nm).
-    oband_components,  # Dictionary of O-band component factory functions.
-)
+from .component import component, component_names
+from .floorplan import floorplan, floorplan_5_5mm_x_4_9mm, floorplan_11_47mm_x_4_9mm
 from .technology import soi220p
 
 __all__ = [
-    "allband_component_names",
-    "allband_components",
-    "cband_component_names",
-    "cband_components",
     "component",
     "component_names",
-    "components",
-    "oband_component_names",
-    "oband_components",
+    "floorplan",
+    "floorplan_5_5mm_x_4_9mm",
+    "floorplan_11_47mm_x_4_9mm",
+    "plot_cross_section",
     "soi220p",
 ]
 

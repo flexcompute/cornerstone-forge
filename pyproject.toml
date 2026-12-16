@@ -20,8 +20,8 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "numpy",
     "photonforge>=2.3",
-    "pyyaml>=6.0",
     "tidy3d>=2.10",
 ]
 
@@ -38,6 +38,8 @@ test = [
 ]
 dev = [
     "pre-commit>=4.6.0",
+    # tools/SOI220P/component_converter.py reads Cornerstone's YAML cell data
+    "pyyaml>=6.0",
     "ruff==0.14.1",
 ]
 notebooks = [
@@ -65,7 +67,7 @@ include = ["cornerstone_forge*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
-"cornerstone_forge.SOI220P" = ["gds/*.gds", "gds/*.yaml", "data/sparams/*.csv"]
+"cornerstone_forge.SOI220P" = ["library/*.gds", "library/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
