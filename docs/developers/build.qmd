@@ -21,7 +21,13 @@ pytest -v
 
 # Stop on first failure
 pytest -x
+
+# Include the tests that run Tidy3D cloud simulations (uses FlexCredits)
+pytest --run-simulations
 ```
+
+Tests that submit Tidy3D cloud jobs are marked `simulation` and skipped by default; see
+[Developer Tools](tools.qmd#simulation-tests-are-opt-in).
 
 ---
 

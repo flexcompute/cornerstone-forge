@@ -13,7 +13,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "photonforge>=2.0.0",
+    "photonforge>=2.2",
     "pyyaml>=6.0",
     "tidy3d>=2.10",
 ]
@@ -47,7 +47,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--strict-markers", "-rs"]
+markers = [
+    "simulation: submits Tidy3D cloud jobs (uses FlexCredits); runs only with --run-simulations",
+]
 
 [tool.ruff]
 target-version = "py310"

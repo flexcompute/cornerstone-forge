@@ -32,9 +32,10 @@ def test_load_technology():
 
 def test_technology_loaded_in_liveviewer():
     """Test that the LiveViewer finds this PDK and loads its technology."""
+    # Each photonforge.pdk entry point is a PDK of its own, named after the entry point.
     installed = {p["name"]: p for p in live_viewer_pdks.installed()}
-    assert "cornerstone-forge" in installed, "PDK not discovered by the LiveViewer"
-    pdk_info = installed["cornerstone-forge"]
+    assert "Cornerstone SOI220P" in installed, "PDK not discovered by the LiveViewer"
+    pdk_info = installed["Cornerstone SOI220P"]
     assert pdk_info["compatible"], pdk_info["reason"]
 
     result = live_viewer_pdks.load(pdk_info)

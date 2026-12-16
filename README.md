@@ -90,6 +90,7 @@ pytest
 | Task | Command |
 |------|---------|
 | Run tests | `pytest` |
+| Run tests, cloud simulations included (uses FlexCredits) | `pytest --run-simulations` |
 | Lint | `ruff check .` |
 | Format | `ruff format .` |
 | Preview docs | `quarto preview` |

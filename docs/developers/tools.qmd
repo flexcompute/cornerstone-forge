@@ -97,9 +97,31 @@ Test files follow the `*_test.py` naming convention and are organised by topic:
 
 | File | Covers |
 |------|--------|
-| `technology_test.py` | Technology definition, layers, thicknesses, port specs, extrusions |
+| `technology_test.py` | Technology definition, layers, design rules, thicknesses, port specs, extrusions, LiveViewer discovery |
 | `components_test.py` | Component catalogue, port counts, port names, naming conventions |
-| `package_test.py` | `cornerstone_forge.__version__` matches `pyproject.toml` |
+| `models_test.py` | S-parameter data models loaded from the foundry CSV files |
+| `materials_test.py` | Optical material fits against the foundry refractive-index data |
+| `package_test.py` | `cornerstone_forge.__version__` matches `pyproject.toml`; deprecated and placeholder modules warn |
+| `simulation_test.py` | Port modes solved in the Tidy3D cloud (opt-in, see below) |
+
+### Simulation tests are opt-in
+
+Tests that submit Tidy3D cloud jobs (FDTD, mode solver, ...) use FlexCredits, so a plain `pytest`
+never runs them:
+
+- Mark such a test with `@pytest.mark.simulation` (or set `pytestmark` in its module). It is
+  skipped, with a note in the summary, unless pytest runs with `--run-simulations`.
+- `tests/conftest.py` blocks Tidy3D's web requests in every other test: a test that reaches the
+  cloud without the marker (for instance `component.s_matrix()` on a Tidy3D model, or
+  `pf.port_modes()`, which uses the remote mode solver by default) fails with an error that says
+  so, before it contacts the server. This holds whether or not a Tidy3D API key is configured.
+
+```bash
+pytest --run-simulations                 # everything, cloud simulations included
+pytest --run-simulations -m simulation   # only the cloud simulations
+```
+
+The simulation tests need a Tidy3D API key. CI has none and never runs them.
 
 ---
 
