@@ -342,7 +342,7 @@ def soi220p(
         ),
         "rib_1310nm_TE": pf.PortSpec(
             description="Rib waveguide port, single mode at 1310nm, TE polarization.",
-            width=1.0,
+            width=1.5,
             limits=(-z_margin, waveguide_thickness + z_margin),
             num_modes=1,
             polarization="TE",

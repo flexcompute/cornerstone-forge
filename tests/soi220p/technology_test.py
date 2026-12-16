@@ -229,7 +229,7 @@ def test_background_is_air(tech):
     ("name", "width", "core_width", "slab_width"),
     [
         ("strip_1310nm", 1.0, 0.4, None),
-        ("rib_1310nm_TE", 1.0, 0.4, 10.4),
+        ("rib_1310nm_TE", 1.5, 0.4, 10.4),
         ("strip_1550nm", 1.0, 0.45, None),
         ("rib_1550nm_TE", 1.5, 0.45, 10.45),
         ("strip_1550nm_MM", 10.5, 10.0, None),
