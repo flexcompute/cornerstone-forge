@@ -200,7 +200,7 @@ _component_data = {
         "gaussian_ports": [
             ((-360.075, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
         ],
-        "port_symmetries": [],
+        "port_symmetries": None,
         "symmetry": (0, -1, 0),
         "s_matrix": None,
     },
@@ -276,7 +276,7 @@ _component_data = {
         "gaussian_ports": [
             ((-355.075, 0), (0.120136838835, 0, -0.992757341929), 4.6, 90, "FPvertical_1")
         ],
-        "port_symmetries": [],
+        "port_symmetries": None,
         "symmetry": (0, -1, 0),
         "s_matrix": ["P1", "FPvertical_1"],
     },
@@ -348,7 +348,7 @@ _component_data = {
         "gaussian_ports": [
             ((-359.692, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
-        "port_symmetries": [],
+        "port_symmetries": None,
         "symmetry": (0, -1, 0),
         "s_matrix": None,
     },
@@ -447,7 +447,7 @@ _component_data = {
         "gaussian_ports": [
             ((-354.692, 0), (0.120136838835, 0, -0.992757341929), 5.2, 90, "FPvertical_1")
         ],
-        "port_symmetries": [],
+        "port_symmetries": None,
         "symmetry": (0, -1, 0),
         "s_matrix": ["P1", "FPvertical_1"],
     },

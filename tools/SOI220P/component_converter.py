@@ -48,6 +48,16 @@ PORT_SYMMETRIES = {
     "GratingCoupler1D": [],
 }
 
+# Cells without a Tidy3D model despite their type: the uniform grating couplers include a 350 µm
+# adiabatic taper, so a 3D simulation of the cell would cost hundreds of FlexCredits. The strip
+# gratings use Cornerstone's S-parameter data instead.
+NO_TIDY3D_MODEL = {
+    "SOI220_1310nm_TE_rib_GC",
+    "SOI220_1310nm_TE_strip_GC",
+    "SOI220_1550nm_TE_rib_GC",
+    "SOI220_1550nm_TE_strip_GC",
+}
+
 # Symmetry of the Tidy3D simulations of each cell type. The grating couplers are symmetric about
 # y = 0 and carry the fundamental TE mode, whose Ey is even: their tangential electric field is
 # odd, so the plane is a PEC (-1) symmetry.
@@ -198,7 +208,9 @@ def convert_cell(path):
         "ports": ports,
         "terminals": terminals,
         "gaussian_ports": gaussian_ports,
-        "port_symmetries": PORT_SYMMETRIES.get(data["component_type"]),
+        "port_symmetries": (
+            None if path.stem in NO_TIDY3D_MODEL else PORT_SYMMETRIES.get(data["component_type"])
+        ),
         "symmetry": SIMULATION_SYMMETRY.get(data["component_type"], (0, 0, 0)),
         "s_matrix": s_matrix,
     }
