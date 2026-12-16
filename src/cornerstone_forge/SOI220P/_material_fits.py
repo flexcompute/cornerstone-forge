@@ -12,7 +12,7 @@ avoids running the fitter when the package is imported.
 
 To regenerate this module after updating the material data, run from the repository root::
 
-    uv run python tools/SOI220P/medium_converter.py
+    python tools/SOI220P/medium_converter.py
 """
 
 import tidy3d as td

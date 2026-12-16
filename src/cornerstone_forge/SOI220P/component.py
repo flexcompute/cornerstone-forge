@@ -46,4 +46,4 @@ def component(cell_name: str, technology: pf.Technology | None = None, **kwargs)
             f" Available components: {component_names}"
         )
 
-    return components[cell_name](tech=technology, **kwargs)
+    return components[cell_name](technology=technology, **kwargs)

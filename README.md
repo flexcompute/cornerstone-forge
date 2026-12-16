@@ -4,10 +4,7 @@
 
 The `cornerstone-forge` package bundles one subpackage per Cornerstone technology. Each subpackage provides a parametric `pf.Technology` definition and a pre-loaded component catalogue that plug directly into PhotonForge's simulation and layout environment.
 
-**Documentation:** <https://david-gerard.github.io/cornerstone-forge/>
-
-> [!NOTE]
-> This link will change when the repository is transferred to its new owner, and must be updated then.
+**Documentation:** <https://flexcompute.github.io/cornerstone-forge/>
 
 ---
 
@@ -30,9 +27,14 @@ The `cornerstone-forge` package bundles one subpackage per Cornerstone technolog
 
 ## Installation
 
-> **Coming soon** — `cornerstone-forge` will be published to PyPI.
+A single package provides every PDK:
 
-To use the PDKs today, install from source by following the [contributor setup](#contributor-setup) below.
+```bash
+pip install cornerstone-forge
+```
+
+To work on the PDKs themselves, install from source by following the
+[contributor setup](#contributor-setup) below.
 
 ---
 
@@ -57,9 +59,7 @@ print(list(mmi.ports.keys()))  # ['P1', 'P2', 'P3']
 ### Prerequisites
 
 - Python ≥ 3.10
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - Git
-- [Quarto CLI](https://quarto.org/docs/get-started/) (only needed to edit and run the notebooks)
 
 ### Steps
 
@@ -68,50 +68,44 @@ print(list(mmi.ports.keys()))  # ['P1', 'P2', 'P3']
 git clone https://github.com/<your-username>/cornerstone-forge
 cd cornerstone-forge
 
-# 2. Install the package and all dependencies (including dev tools)
-uv sync --group dev
+# 2. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-# 3. Install pre-commit hooks
-uv run pre-commit install
+# 3. Install the package in editable mode, with the test and dev tools
+pip install -e ".[test,dev]"
 
-# 4. Verify
-uv run pytest
+# 4. Install pre-commit hooks
+pre-commit install
+
+# 5. Verify
+pytest
 ```
 
-> **Note** — This project is a single [uv project](https://docs.astral.sh/uv/concepts/projects/).
-> `uv sync` installs `cornerstone-forge` in editable mode into the root `.venv/`.
+> **Note** — The optional extras are `test`, `dev` (ruff, pre-commit), `notebooks` (Jupyter,
+> nbconvert, `tidy3d-extras`) and `docs` (MkDocs, to build the documentation website). Combine
+> them as needed, e.g. `pip install -e ".[test,dev,notebooks]"`.
 
 ### Common commands
 
 | Task | Command |
 |------|---------|
-| Run tests | `uv run pytest` |
-| Lint | `uv run ruff check .` |
-| Format | `uv run ruff format .` |
-| Preview docs | `uv run --group notebooks quarto preview` |
-| Build docs | `uv run --group notebooks quarto render` |
-| Preview a notebook | `uv run --group notebooks quarto preview notebooks/SOI220P/example-design.qmd` |
+| Run tests | `pytest` |
+| Run tests, cloud simulations included (uses FlexCredits) | `pytest --run-simulations` |
+| Lint | `ruff check .` |
+| Format | `ruff format .` |
+| Preview docs | `mkdocs serve` |
+| Build docs | `mkdocs build --strict` |
 
-### Notebooks (Quarto)
+### Notebooks
 
-The notebooks in `notebooks/<technology>/` are [Quarto](https://quarto.org/) documents (`.qmd`).
+The notebooks in `docs/notebooks/<technology>/` are Jupyter notebooks (`.ipynb`), stored executed
+with their outputs, so they can be read, and published on the documentation website, without
+running anything.
 
-1. Download and install the Quarto CLI from the [Quarto website](https://quarto.org/docs/get-started/).
-2. Install the notebook dependencies (Jupyter kernel) into the project's `.venv/`:
-
-    ```bash
-    uv sync --group dev --group notebooks
-    uv run --group notebooks quarto check jupyter   # Python path must point to .venv/
-    ```
-
-3. In VS Code, install the [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto)
-   (plus the Python and Jupyter extensions to run cells), then run **>Python: Select Interpreter** in the VSCode command space (top of the window).
-   and choose `./.venv/bin/python`. **Run Cell** and **Quarto: Preview** then use the project environment.
-4. From the terminal, always run Quarto through uv so it uses `.venv/`:
-   `uv run --group notebooks quarto preview <file>.qmd` or `uv run --group notebooks quarto render <file>.qmd`.
-
-> **Note** — Notebooks set `run_fdtd = False` by default, so rendering them never submits
-> Tidy3D cloud simulations (which consume FlexCredits). Set it to `True` to run them.
+> **Note** — Running a notebook submits Tidy3D cloud simulations (which consume FlexCredits) or
+> solves modes locally with `tidy3d-extras` (which needs a Tidy3D API key); each notebook says which
+> at the top. See *Contributors → Notebooks* in the documentation to edit and re-execute them.
 
 ---
 
@@ -120,19 +114,18 @@ The notebooks in `notebooks/<technology>/` are [Quarto](https://quarto.org/) doc
 ```
 cornerstone-forge/
 ├── pyproject.toml                  # cornerstone-forge project config
-├── _quarto.yml                     # Documentation website (Quarto)
-├── docs/
-│   └── pdks/                       # One reference page per PDK
+├── mkdocs.yml                      # Documentation website (MkDocs)
+├── docs/                           # Documentation website sources
+│   ├── pdks/                       # One reference page per PDK
+│   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
 ├── src/cornerstone_forge/
 │   ├── SOI220P/                    # SOI 220 nm passive PDK
 │   ├── si_220nm_passive/           # Deprecated, use SOI220P
 │   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)
 ├── tests/
 │   └── SOI220P/
-├── notebooks/                      # Quarto (.qmd) notebooks
-│   └── SOI220P/
 └── tools/
-    └── SOI220P/                    # Dev-only scripts and source data (not shipped)
+    └── SOI220P/                    # Dev-only scripts, tools and source data (not shipped)
 ```
 
 ---
@@ -141,6 +134,6 @@ cornerstone-forge/
 
 Contributions are welcome. Please ensure that:
 
-- All tests pass: `uv run pytest`
-- Code is lint-clean: `uv run pre-commit run --all-files`
+- All tests pass: `pytest`
+- Code is lint-clean: `pre-commit run --all-files`
 - New public functions include Google-style docstrings

@@ -2,7 +2,7 @@
 
 Run from the repository root to regenerate and format the installed source module::
 
-    uv run python tools/SOI220P/medium_converter.py
+    python tools/SOI220P/medium_converter.py
 """
 
 import subprocess
@@ -31,7 +31,7 @@ avoids running the fitter when the package is imported.
 
 To regenerate this module after updating the material data, run from the repository root::
 
-    uv run python tools/SOI220P/medium_converter.py
+    python tools/SOI220P/medium_converter.py
 """'''
 
 

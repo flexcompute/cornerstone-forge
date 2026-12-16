@@ -21,26 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-
-      # The website executes the Python cells of the docs pages and notebooks, so it needs the
-      # package and the notebooks group (Jupyter kernel, tidy3d-extras).
-      - name: Install the package and the notebooks dependencies
-        run: uv sync --locked --group notebooks
-
-      - name: Install Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
+      - uses: actions/setup-python@v5
         with:
-          version: 1.10.19
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
+      - name: Install the docs dependencies
+        run: python -m pip install ".[docs]"
+
+      # The notebooks are stored executed and rendered from their outputs: nothing runs here.
       - name: Build documentation
-        run: uv run --no-sync quarto render
-        env:
-          QUARTO_PYTHON: ${{ github.workspace }}/.venv/bin/python
-          # Solve port modes locally if a page ever needs it, instead of on the Tidy3D cloud.
-          TIDY3D_PLUGINS__PHOTONFORGE__USE_LOCAL_MODE_SOLVER: "true"
-          TIDY3D_SIMULATION__USE_LOCAL_SUBPIXEL: "true"
+        run: mkdocs build --strict
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3

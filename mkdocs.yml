@@ -1,0 +1,79 @@
+site_name: Cornerstone Forge
+site_description: PhotonForge implementation of Cornerstone's silicon photonics PDKs
+site_url: https://flexcompute.github.io/cornerstone-forge/
+repo_url: https://github.com/flexcompute/cornerstone-forge
+repo_name: flexcompute/cornerstone-forge
+copyright: "2026, David GERARD"
+docs_dir: docs
+site_dir: build
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: black
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+  # Notebooks are stored executed and rendered from their stored outputs: the build never runs
+  # them, so it needs neither cornerstone_forge nor a Tidy3D API key.
+  - mkdocs-jupyter:
+      execute: false
+      include_source: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ['.', 'docs']
+  - tables
+  - attr_list
+  - md_in_html
+
+nav:
+  - Home:
+    - index.md
+  - Users:
+    - Installation: users/installation.md
+    - Usage: users/usage.md
+  - PDKs:
+    - SOI220P: pdks/SOI220P.ipynb
+  - Notebooks:
+    - SOI220P:
+      - Example design: notebooks/SOI220P/example-design.ipynb
+      - Sidewall angle sensitivity: notebooks/SOI220P/sidewall_angle_montecarlo.ipynb
+      - Optical port boundary optimisation: notebooks/SOI220P/optical_ports_boundary_web.ipynb
+  - Contributors:
+    - Tools: developers/tools.md
+    - Installation: developers/installation.md
+    - Build & Workflow: developers/build.md
+    - Notebooks: developers/notebooks.md
+  - Changelog: changelog.md
