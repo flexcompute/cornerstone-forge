@@ -9,10 +9,10 @@ project:
     - docs/developers/*.qmd
     - docs/pdks/*.qmd
     - docs/releases/index.qmd
-    - notebooks/SOI220P/example-design.qmd
-    - notebooks/SOI220P/sidewall_angle_montecarlo.qmd
-    - notebooks/SOI220P/optical_ports_boundery_web.qmd
-    - notebooks/SOI220P/pdk_review.qmd
+    - notebooks/SOI220P/example-design.ipynb
+    - notebooks/SOI220P/sidewall_angle_montecarlo.ipynb
+    - notebooks/SOI220P/optical_ports_boundary_web.ipynb
+    - notebooks/SOI220P/pdk_review.ipynb
 
 website:
   title: "Cornerstone Forge"
@@ -50,13 +50,13 @@ website:
         menu:
           - text: "**SOI220P**"
           - text: Example design
-            href: notebooks/SOI220P/example-design.qmd
+            href: notebooks/SOI220P/example-design.ipynb
           - text: Sidewall angle sensitivity
-            href: notebooks/SOI220P/sidewall_angle_montecarlo.qmd
+            href: notebooks/SOI220P/sidewall_angle_montecarlo.ipynb
           - text: Optical port boundary optimisation
-            href: notebooks/SOI220P/optical_ports_boundery_web.qmd
+            href: notebooks/SOI220P/optical_ports_boundary_web.ipynb
           - text: Component port review
-            href: notebooks/SOI220P/pdk_review.qmd
+            href: notebooks/SOI220P/pdk_review.ipynb
     right:
       - icon: github
         href: https://github.com/David-GERARD/cornerstone-forge
@@ -72,6 +72,7 @@ format:
     code-copy: true
 
 execute:
-  # Pages and notebooks are executed at every build. They only run local operations: notebook
-  # cells that submit Tidy3D simulations are gated by `run_fdtd = False`.
+  # Documentation pages are executed at every build; they only run local operations. Notebooks are
+  # stored executed (.ipynb) and rendered from their stored outputs: Quarto does not execute
+  # .ipynb files, so the build never runs their simulations.
   freeze: false

@@ -43,8 +43,9 @@ This installs:
 - `cornerstone-forge` itself in editable mode (all PDK subpackages)
 - Test and development tools (pytest, ruff, pre-commit)
 
-To edit and run the notebooks, install the [Quarto CLI](https://quarto.org/docs/get-started/) and
-the notebook dependencies (see [Notebooks](notebooks.qmd) for the full setup, including VS Code):
+To edit and run the notebooks, or to build the documentation website (which also needs the
+[Quarto CLI](https://quarto.org/docs/get-started/)), install the notebook dependencies (see
+[Notebooks](notebooks.qmd) for the full setup, including VS Code):
 
 ```bash
 pip install -e ".[test,dev,notebooks]"

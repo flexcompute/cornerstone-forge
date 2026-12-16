@@ -4,7 +4,7 @@ Defines optical port specs for strip and rib waveguides at 1310 nm and 1550 nm, 
 an electrical DC port spec for heater pads.
 
 Limits and widths were optimized through a neff convergence study with the local Tidy3D mode
-solver (see ``notebooks/SOI220P/optical_ports_boundery_web.qmd``),
+solver (see ``notebooks/SOI220P/optical_ports_boundary_web.ipynb``),
 except for the multimode cross-sections (``*_MM``), whose widths have not been optimized yet.
 The multimode cross-sections set a target neff, from a mode solve of their fundamental TE mode,
 to select that mode among the many the wide waveguides support.

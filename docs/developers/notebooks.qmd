@@ -3,122 +3,91 @@ title: "Notebooks"
 ---
 
 Example and analysis notebooks live in `notebooks/<technology>/` (e.g. `notebooks/SOI220P/`).
-They are written as [Quarto](https://quarto.org/) documents (`.qmd`): plain-text Markdown files with
-executable ```` ```{python} ```` code chunks. Unlike `.ipynb` files, they don't store outputs, so
-diffs stay small and reviewable.
+They are [Jupyter](https://jupyter.org/) notebooks (`.ipynb`) stored **executed**, with their
+outputs (plots, tables, layouts). They can be read on GitHub, and the documentation website
+renders them from their stored outputs: Quarto does not execute `.ipynb` files, so building the
+website never runs their simulations.
+
+::: {.callout-warning title="Simulations"}
+Running a notebook runs its simulations. Some submit Tidy3D simulations to the cloud, which
+consumes FlexCredits; others solve modes locally with `tidy3d-extras`, which costs no FlexCredits
+but needs a Tidy3D API key for the licence check. Each notebook says which, and how much, in a note
+under its title.
+:::
 
 ---
 
 ## Setup
 
-### 1 — Install the Quarto CLI
-
-Quarto is a standalone command-line tool and is **not** installed by pip. Download the installer for
-your platform from the [Quarto website](https://quarto.org/docs/get-started/) and check that it is on
-your `PATH`:
+Install the notebook dependencies (the Jupyter kernel, nbconvert, `tidy3d-extras` and the
+libraries the notebooks import) into the project's virtual environment:
 
 ```bash
-quarto --version
-```
-
-### 2 — Install the notebook dependencies
-
-The `notebooks` extra installs the Jupyter kernel (`ipykernel`) and the libraries Quarto uses to
-execute Python chunks into the project's `.venv/`:
-
-```bash
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[notebooks]"
 ```
 
-Check that Quarto finds the project's Python and Jupyter:
+Running the simulations needs a Tidy3D API key; see the
+[Tidy3D documentation](https://docs.flexcompute.com/projects/tidy3d/en/latest/install.html).
+
+### VS Code
+
+Install the [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) and
+[Jupyter](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) extensions, open
+the repository root folder, open a notebook and pick `./.venv/bin/python` as its kernel
+(**Select Kernel**, top right). The notebook then runs against the editable `cornerstone_forge`
+install.
+
+If a cell fails with `ModuleNotFoundError: No module named 'cornerstone_forge'`, the notebook uses
+another interpreter: select the `.venv/` kernel again.
+
+---
+
+## Executing and committing
+
+Notebooks are committed executed, top to bottom, in a fresh kernel. After editing one, re-execute
+it in place from the command line:
 
 ```bash
-quarto check jupyter
+jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.record_timing=False \
+    --NotebookExporter.preprocessors='["nbconvert.preprocessors.CoalesceStreamsPreprocessor"]' \
+    notebooks/SOI220P/<notebook>.ipynb
 ```
 
-The reported Python path must be `<repo>/.venv/bin/python3` (on Windows, `<repo>\.venv\Scripts\python.exe`).
+- nbconvert runs the notebook from its own folder, so relative paths such as `data/` (simulation
+  results, git-ignored) and `outputs/` work as in an editor.
+- `--ExecutePreprocessor.timeout=-1` lets cells wait for cloud simulations as long as they take.
+- `--ExecutePreprocessor.record_timing=False` keeps per-cell timestamps out of the diffs.
+- The `CoalesceStreamsPreprocessor` merges the printed output of each cell and keeps only the
+  final state of progress bars, which would otherwise be stored as thousands of updates.
 
-### 3 — Install the VS Code extension
+Tidy3D caches simulation results, locally and in the cloud, so re-executing a notebook after an
+edit only runs the simulations that changed.
 
-Install the [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto)
-for VS Code. To run code chunks interactively, you also need the
-[Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) and
-[Jupyter](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) extensions.
-
----
-
-## Editing and running notebooks in VS Code
-
-1. Open the repository root folder in VS Code.
-2. Run `>Python: Select Interpreter` from the Command Palette and choose `./.venv/bin/python`.
-   The Quarto extension and the Jupyter kernel both use this interpreter, so code runs against the
-   editable `cornerstone_forge` install and the locked dependencies.
-3. Open a `.qmd` file:
-    - **>Run Cell** (above each chunk, or `Ctrl+Shift+Enter` / `Cmd+Shift+Enter`) runs a chunk
-      in an interactive Jupyter window.
-    - **Quarto: Preview** (`Ctrl+Shift+K` / `Cmd+Shift+K`) renders the whole document and opens
-      a live preview that refreshes on save.
-
-If the cells fail with `ModuleNotFoundError: No module named 'cornerstone_forge'`, the wrong
-interpreter is selected: repeat step 2.
-
----
-
-## Rendering from the command line
-
-Activate the project's `.venv/` first, so that Quarto uses its Python:
-
-```bash
-# Live preview in the browser, re-rendered on save
-quarto preview notebooks/SOI220P/example-design.qmd
-
-# Render to HTML once
-quarto render notebooks/SOI220P/example-design.qmd
-```
-
-Activation puts `.venv/bin` first on the `PATH`, so Quarto picks up the project's Python. You can
-also point Quarto at it explicitly with `export QUARTO_PYTHON=.venv/bin/python`.
-
-Rendered files (`*.html`, `*_files/`, `.quarto/`) are git-ignored.
-
----
-
-## Cloud simulations guardrail
-
-Several notebooks can submit FDTD simulations, mode-solver batches or cost estimates to the Tidy3D
-cloud, which consumes FlexCredits. Each notebook sets
-
-```python
-run_fdtd = False
-```
-
-in its setup chunk, and every chunk that talks to the cloud (or uses its results) is wrapped in
-`if run_fdtd:`. Rendering or running a notebook end-to-end is therefore free by default. Set
-`run_fdtd = True` only when you intend to run the simulations.
-
-Notebooks that only solve for modes run them locally with the Tidy3D mode solver from
-`tidy3d-extras`, at no FlexCredit cost. Local mode solves still need a Tidy3D API key for the
-licence check, which the website build does not have yet
-([issue #1](https://github.com/David-GERARD/cornerstone-forge/issues/1)), so these notebooks gate
-their mode solves with `run_mode_solves = False` until then.
+`tests/notebooks_test.py` checks, without running anything, that every committed notebook was
+executed top to bottom and has no error outputs.
 
 ---
 
 ## Adding a notebook
 
-Create a new `.qmd` file in `notebooks/<technology>/` with this front matter:
+1. Create the `.ipynb` file in `notebooks/<technology>/`. Its first cell is a **raw** cell with the
+   YAML front matter, which Quarto uses for the website:
 
-```yaml
----
-title: My analysis
-jupyter: python3
----
-```
+    ```yaml
+    ---
+    title: My analysis
+    jupyter: python3
+    ---
+    ```
 
-To convert an existing Jupyter notebook, run:
-
-```bash
-quarto convert my-notebook.ipynb
-```
-
-Then add the `run_fdtd` guardrail to any chunk that submits work to the Tidy3D cloud.
+2. If it runs simulations, add a note under the front matter with their approximate cost. To get
+   it before running anything, call `estimate_cost()` on the `tidy3d.web.Batch` or
+   `tidy3d.web.Job`. That uploads the simulations without running them, which costs nothing.
+3. A notebook that cannot run in one go (for instance one that waits for keyboard input) sets
+   `execute: enabled: false` in its front matter. It is then stored without outputs, and
+   `tests/notebooks_test.py` skips it.
+4. Execute it with the command above and commit it with its outputs.
+5. To publish it on the website, add it to the `render` list and to the Notebooks menu in
+   `_quarto.yml`.

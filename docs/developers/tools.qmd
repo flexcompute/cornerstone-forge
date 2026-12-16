@@ -103,6 +103,7 @@ Test files follow the `*_test.py` naming convention and are organised by topic:
 | `materials_test.py` | Optical material fits against the foundry refractive-index data |
 | `package_test.py` | `cornerstone_forge.__version__` matches `pyproject.toml`; deprecated and placeholder modules warn |
 | `simulation_test.py` | Port modes solved in the Tidy3D cloud (opt-in, see below) |
+| `notebooks_test.py` | Every notebook is stored executed, top to bottom, without errors |
 
 ### Simulation tests are opt-in
 
@@ -125,30 +126,33 @@ The simulation tests need a Tidy3D API key. CI has none and never runs them.
 
 ---
 
-## Quarto
+## Jupyter
 
-[Quarto](https://quarto.org/) is used for the notebooks in `notebooks/<technology>/`, written as
-`.qmd` files, and for this documentation website. The Quarto CLI is installed separately from the
-[Quarto website](https://quarto.org/docs/get-started/); the Python side (Jupyter kernel) comes from
-the `notebooks` extra. In VS Code, use the
-[Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) with the
-`.venv/` interpreter selected.
+The notebooks in `notebooks/<technology>/` are [Jupyter](https://jupyter.org/) notebooks
+(`.ipynb`), stored executed with their outputs. The `notebooks` extra installs the Jupyter kernel,
+nbconvert, `tidy3d-extras` (local mode solver) and the libraries the notebooks import. Edit them in
+VS Code (Python and Jupyter extensions, with the `.venv/` interpreter selected) or any other Jupyter
+front end.
 
 ```bash
-quarto check jupyter                 # verify Quarto uses .venv/
-quarto preview <path/to/file>.qmd    # live preview
-quarto render <path/to/file>.qmd     # render to HTML
+# Re-execute a notebook in place (submits Tidy3D cloud simulations or local mode solves)
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 \
+    --ExecutePreprocessor.record_timing=False \
+    --NotebookExporter.preprocessors='["nbconvert.preprocessors.CoalesceStreamsPreprocessor"]' \
+    <path/to/notebook>.ipynb
 ```
 
-See [Notebooks](notebooks.qmd) for the full setup and workflow.
+See [Notebooks](notebooks.qmd) for what each option does and the full workflow.
 
 ---
 
 ## Documentation website
 
-The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
-executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`notebooks` extra and the Quarto CLI.
+The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`, built with the
+Quarto CLI (installed separately from the [Quarto website](https://quarto.org/docs/get-started/)).
+Rendering executes the Python cells of the documentation pages (e.g. the PDK reference), so it
+needs the `notebooks` extra. The notebooks are rendered from their stored outputs: Quarto does not
+execute `.ipynb` files.
 
 ```bash
 quarto preview   # live preview of the website

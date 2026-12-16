@@ -58,7 +58,7 @@ print(list(mmi.ports.keys()))  # ['P1', 'P2', 'P3']
 
 - Python ≥ 3.10
 - Git
-- [Quarto CLI](https://quarto.org/docs/get-started/) (only needed to edit and run the notebooks)
+- [Quarto CLI](https://quarto.org/docs/get-started/) (only needed to build the documentation website)
 
 ### Steps
 
@@ -95,28 +95,16 @@ pytest
 | Format | `ruff format .` |
 | Preview docs | `quarto preview` |
 | Build docs | `quarto render` |
-| Preview a notebook | `quarto preview notebooks/SOI220P/example-design.qmd` |
 
-### Notebooks (Quarto)
+### Notebooks
 
-The notebooks in `notebooks/<technology>/` are [Quarto](https://quarto.org/) documents (`.qmd`).
+The notebooks in `notebooks/<technology>/` are Jupyter notebooks (`.ipynb`), stored executed with
+their outputs, so they can be read, and published on the documentation website, without running
+anything.
 
-1. Download and install the Quarto CLI from the [Quarto website](https://quarto.org/docs/get-started/).
-2. Install the notebook dependencies (Jupyter kernel) into the project's `.venv/`:
-
-    ```bash
-    pip install -e ".[notebooks]"
-    quarto check jupyter   # Python path must point to .venv/
-    ```
-
-3. In VS Code, install the [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto)
-   (plus the Python and Jupyter extensions to run cells), then run **>Python: Select Interpreter** in the VSCode command space (top of the window).
-   and choose `./.venv/bin/python`. **Run Cell** and **Quarto: Preview** then use the project environment.
-4. From the terminal, activate `.venv/` first so Quarto uses it:
-   `quarto preview <file>.qmd` or `quarto render <file>.qmd`.
-
-> **Note** — Notebooks set `run_fdtd = False` by default, so rendering them never submits
-> Tidy3D cloud simulations (which consume FlexCredits). Set it to `True` to run them.
+> **Note** — Running a notebook submits Tidy3D cloud simulations (which consume FlexCredits) or
+> solves modes locally with `tidy3d-extras` (which needs a Tidy3D API key); each notebook says which
+> at the top. See *Contributors → Notebooks* in the documentation to edit and re-execute them.
 
 ---
 
@@ -134,7 +122,7 @@ cornerstone-forge/
 │   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)
 ├── tests/
 │   └── SOI220P/
-├── notebooks/                      # Quarto (.qmd) notebooks
+├── notebooks/                      # Executed Jupyter notebooks (.ipynb)
 │   └── SOI220P/
 └── tools/
     └── SOI220P/                    # Dev-only scripts and source data (not shipped)

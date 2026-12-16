@@ -59,7 +59,7 @@ pre-commit run --all-files
 
 The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
 executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`notebooks` extra and the Quarto CLI.
+`notebooks` extra and the Quarto CLI. The notebooks are rendered from their stored outputs.
 
 ```bash
 # Live preview with hot-reload
@@ -114,7 +114,7 @@ Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerston
 3. Add its tests under `tests/<technology>/`. Test module names may repeat those of other PDKs
    (e.g. `technology_test.py`) because pytest runs in `importlib` import mode.
 
-4. Put example notebooks (Quarto `.qmd` files, see [Notebooks](notebooks.qmd)) under
+4. Put example notebooks (executed Jupyter `.ipynb` files, see [Notebooks](notebooks.qmd)) under
    `notebooks/<technology>/`, and any development-only scripts or source data (not shipped in
    the wheel) under `tools/<technology>/`.
 

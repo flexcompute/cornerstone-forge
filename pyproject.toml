@@ -30,6 +30,9 @@ dev = [
 notebooks = [
     "ipykernel>=7.3.0",
     "ipywidgets>=8.1.9",
+    "matplotlib>=3.7",
+    "nbconvert>=7.16",
+    "pandas>=2.0",
     "quarto>=0.1.0",
     "tidy3d-extras>=2.12.1",
 ]
