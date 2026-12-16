@@ -91,8 +91,8 @@ With the `docs` extra installed:
 mkdocs serve
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser; the preview reloads when a
-page changes.
+Open <http://127.0.0.1:8000/cornerstone-forge/> in your browser; the preview reloads when a page
+changes.
 
 ---
 

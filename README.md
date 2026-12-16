@@ -110,7 +110,8 @@ running anything.
 
 > **Note** — Running a notebook submits Tidy3D cloud simulations (which consume FlexCredits) or
 > solves modes locally with `tidy3d-extras` (which needs a Tidy3D API key); each notebook says which
-> at the top. See *Contributors → Notebooks* in the documentation to edit and re-execute them.
+> at the top. See [Notebooks](https://flexcompute.github.io/cornerstone-forge/developers/notebooks/) in the contributor documentation to edit
+> and re-execute them.
 
 ---
 
@@ -119,15 +120,19 @@ running anything.
 ```
 cornerstone-forge/
 ├── pyproject.toml                  # cornerstone-forge project config
+├── CHANGELOG.md                    # Release notes
 ├── mkdocs.yml                      # Documentation website (MkDocs)
+├── overrides/                      # Templates replacing the website theme's own
 ├── docs/                           # Documentation website sources
+│   ├── developers/                 # Contributor guides
 │   ├── pdks/                       # One reference page per PDK
 │   └── notebooks/SOI220P/          # Executed Jupyter notebooks (.ipynb)
+├── .github/workflows/              # CI: tests, documentation website, PyPI releases
 ├── src/cornerstone_forge/
 │   ├── SOI220P/                    # SOI 220 nm passive PDK
 │   ├── si_220nm_passive/           # Deprecated, use SOI220P
 │   └── SOI220A/, SOI340/, ...      # Other technologies (coming soon)
-├── tests/
+├── tests/                          # conftest.py: opt-in cloud simulations
 │   └── SOI220P/
 └── tools/
     └── SOI220P/                    # Dev-only scripts, tools and source data (not shipped)
@@ -142,3 +147,8 @@ Contributions are welcome. Please ensure that:
 - All tests pass: `pytest`
 - Code is lint-clean: `pre-commit run --all-files`
 - New public functions include Google-style docstrings
+- Notebooks you changed are re-executed and committed with their outputs
+- Changes users would notice are noted under **Unreleased** in `CHANGELOG.md`
+
+See the [contributor documentation](https://flexcompute.github.io/cornerstone-forge/developers/tools/) for the tools, workflows and
+releases.

@@ -5,7 +5,8 @@ Example and analysis notebooks live in `docs/notebooks/<technology>/` (e.g.
 `docs/pdks/SOI220P.ipynb`, are notebooks too. They are [Jupyter](https://jupyter.org/) notebooks
 (`.ipynb`) stored **executed**, with their outputs (plots, tables, layouts). They can be read on
 GitHub, and [mkdocs-jupyter](https://github.com/danielfrg/mkdocs-jupyter) renders them on the
-documentation website from their stored outputs: building the website never runs them.
+documentation website from their stored outputs: building the website never runs them. Each
+notebook page on the website has a **Download notebook** link to its `.ipynb` file.
 
 !!! warning "Simulations"
     Running a notebook runs its simulations. Some submit Tidy3D simulations to the cloud, which

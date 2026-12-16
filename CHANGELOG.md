@@ -29,7 +29,7 @@ All notable changes to Cornerstone Forge, newest first.
 - The documentation website is built with MkDocs (Read the Docs theme and mkdocs-jupyter) instead
   of Quarto. Notebooks live in `docs/notebooks/`, and the SOI220P reference page is an executed
   notebook. The user installation and usage pages are folded into the README, which is the home
-  page. Release notes are this changelog.
+  page. Notebook pages link to download the notebook. Release notes are this changelog.
 - The example design notebook needs 4 FDTD simulations (about 6 FlexCredits) instead of about 40
   (up to 94 FlexCredits): the coupler arms use waveguide models and the coupling regions port
   symmetries.

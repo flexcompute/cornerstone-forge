@@ -9,6 +9,8 @@ site_dir: build
 
 theme:
   name: readthedocs
+  # Replaces the theme's "Edit on GitHub" link with a notebook download link.
+  custom_dir: overrides
 
 plugins:
   - search

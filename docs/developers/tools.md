@@ -84,7 +84,9 @@ ruff format --check . # check formatting without writing
 
 ## pytest
 
-[pytest](https://docs.pytest.org/) is the test runner. Tests live in `tests/`, with one directory per PDK subpackage (e.g. `tests/SOI220P/`).
+[pytest](https://docs.pytest.org/) is the test runner. Tests live in `tests/`, with one directory
+per PDK subpackage (e.g. `tests/SOI220P/`). `tests/conftest.py` (the simulation opt-in below) and
+`tests/notebooks_test.py` apply to the whole repository.
 
 ```bash
 pytest                         # run all tests
@@ -154,6 +156,10 @@ renders the notebooks from their stored outputs, without running them, so the bu
 `docs` extra: no Tidy3D API key, and not even `cornerstone_forge` itself.
 
 ```bash
-mkdocs serve           # live preview at http://127.0.0.1:8000
+mkdocs serve           # live preview at http://127.0.0.1:8000/cornerstone-forge/
 mkdocs build --strict  # build the static site to build/, as CI does
 ```
+
+`overrides/` holds the templates that replace the theme's own (`custom_dir` in `mkdocs.yml`): the
+breadcrumbs bar shows a **Download notebook** link on notebook pages instead of an "Edit on GitHub"
+link on every page.
