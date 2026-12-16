@@ -46,8 +46,15 @@ notebooks = [
     "matplotlib>=3.7",
     "nbconvert>=7.16",
     "pandas>=2.0",
-    "quarto>=0.1.0",
     "tidy3d-extras>=2.12.1",
+]
+# What Quarto needs to build the documentation website: a Jupyter kernel to execute the
+# documentation pages. The notebooks are rendered from their stored outputs.
+docs = [
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.7",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
 ]
 
 [project.entry-points."photonforge.pdk"]

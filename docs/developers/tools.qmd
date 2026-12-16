@@ -27,7 +27,8 @@ Tool dependencies are grouped in optional extras:
 |-------|----------|
 | `test` | pytest |
 | `dev` | ruff, pre-commit |
-| `notebooks` | Jupyter kernel and notebook dependencies, also used to build the documentation |
+| `notebooks` | Jupyter kernel, nbconvert, `tidy3d-extras` and the libraries the notebooks import |
+| `docs` | What Quarto needs to build the documentation website |
 
 Key commands (inside the activated `.venv/`):
 
@@ -35,7 +36,7 @@ Key commands (inside the activated `.venv/`):
 |---------|---------|
 | `pip install -e .` | Install the package and its runtime dependencies in editable mode |
 | `pip install -e ".[test,dev]"` | Contributor setup |
-| `pip install -e ".[test,dev,notebooks]"` | Everything |
+| `pip install -e ".[test,dev,notebooks,docs]"` | Everything |
 | `python -m build` | Build the wheel and sdist into `dist/` (needs `pip install build`) |
 
 ---
@@ -151,7 +152,7 @@ See [Notebooks](notebooks.qmd) for what each option does and the full workflow.
 The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`, built with the
 Quarto CLI (installed separately from the [Quarto website](https://quarto.org/docs/get-started/)).
 Rendering executes the Python cells of the documentation pages (e.g. the PDK reference), so it
-needs the `notebooks` extra. The notebooks are rendered from their stored outputs: Quarto does not
+needs the `docs` extra. The notebooks are rendered from their stored outputs: Quarto does not
 execute `.ipynb` files.
 
 ```bash

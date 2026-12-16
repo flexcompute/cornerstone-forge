@@ -43,12 +43,18 @@ This installs:
 - `cornerstone-forge` itself in editable mode (all PDK subpackages)
 - Test and development tools (pytest, ruff, pre-commit)
 
-To edit and run the notebooks, or to build the documentation website (which also needs the
-[Quarto CLI](https://quarto.org/docs/get-started/)), install the notebook dependencies (see
+To edit and run the notebooks, install the notebook dependencies (see
 [Notebooks](notebooks.qmd) for the full setup, including VS Code):
 
 ```bash
 pip install -e ".[test,dev,notebooks]"
+```
+
+To build the documentation website, install the `docs` extra and the
+[Quarto CLI](https://quarto.org/docs/get-started/):
+
+```bash
+pip install -e ".[test,dev,docs]"
 ```
 
 ---
@@ -82,7 +88,7 @@ ruff format --check .
 
 ## 5 — (Optional) Preview the documentation
 
-With the [Quarto CLI](https://quarto.org/docs/get-started/) and the `notebooks` extra installed:
+With the [Quarto CLI](https://quarto.org/docs/get-started/) and the `docs` extra installed:
 
 ```bash
 quarto preview
@@ -95,7 +101,8 @@ Quarto opens the website in your browser and reloads it when a page changes.
 ## Updating dependencies
 
 Dependencies are declared in `pyproject.toml`: runtime dependencies in `dependencies`, and tool
-dependencies in the `test`, `dev` and `notebooks` extras under `[project.optional-dependencies]`.
+dependencies in the `test`, `dev`, `notebooks` and `docs` extras under
+`[project.optional-dependencies]`.
 After editing them, reinstall:
 
 ```bash

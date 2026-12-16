@@ -28,10 +28,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      # The website executes the Python cells of the docs pages and notebooks, so it needs the
-      # package and the notebooks extra (Jupyter kernel, tidy3d-extras).
-      - name: Install the package and the notebooks dependencies
-        run: python -m pip install ".[notebooks]"
+      # The website executes the Python cells of the documentation pages, so it needs the package
+      # and a Jupyter kernel. The notebooks are stored executed and rendered from their outputs.
+      - name: Install the package and the docs dependencies
+        run: python -m pip install ".[docs]"
 
       - name: Install Quarto
         uses: quarto-dev/quarto-actions/setup@v2
@@ -42,9 +42,6 @@ jobs:
         run: quarto render
         env:
           QUARTO_PYTHON: ${{ steps.python.outputs.python-path }}
-          # Solve port modes locally if a page ever needs it, instead of on the Tidy3D cloud.
-          TIDY3D_PLUGINS__PHOTONFORGE__USE_LOCAL_MODE_SOLVER: "true"
-          TIDY3D_SIMULATION__USE_LOCAL_SUBPIXEL: "true"
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3

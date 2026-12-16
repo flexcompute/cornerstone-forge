@@ -59,7 +59,7 @@ pre-commit run --all-files
 
 The website is a [Quarto](https://quarto.org/) project configured in `_quarto.yml`. Rendering
 executes the Python cells of the documentation pages (e.g. the PDK reference), so it needs the
-`notebooks` extra and the Quarto CLI. The notebooks are rendered from their stored outputs.
+`docs` extra and the Quarto CLI. The notebooks are rendered from their stored outputs.
 
 ```bash
 # Live preview with hot-reload
@@ -77,7 +77,7 @@ The built site is written to `build/`. This directory is git-ignored.
 
 | Task | Command |
 |------|---------|
-| Install the package and all tools | `pip install -e ".[test,dev,notebooks]"` |
+| Install the package and all tools | `pip install -e ".[test,dev,notebooks,docs]"` |
 | Add a runtime dep | add it to `dependencies` in `pyproject.toml`, then `pip install -e .` |
 | Add a tool dep | add it to the matching extra in `[project.optional-dependencies]` |
 | Build the wheel and sdist | `python -m build` (needs `pip install build`) |

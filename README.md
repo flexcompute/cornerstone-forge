@@ -83,9 +83,9 @@ pre-commit install
 pytest
 ```
 
-> **Note** — The optional extras are `test`, `dev` (ruff, pre-commit) and `notebooks` (Jupyter,
-> `tidy3d-extras`, also needed to build the documentation). Combine them as needed, e.g.
-> `pip install -e ".[test,dev,notebooks]"`.
+> **Note** — The optional extras are `test`, `dev` (ruff, pre-commit), `notebooks` (Jupyter,
+> nbconvert, `tidy3d-extras`) and `docs` (to build the documentation website with Quarto). Combine
+> them as needed, e.g. `pip install -e ".[test,dev,notebooks]"`.
 
 ### Common commands
 
