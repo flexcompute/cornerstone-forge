@@ -20,7 +20,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "photonforge>=2.2",
+    "photonforge>=2.3",
     "pyyaml>=6.0",
     "tidy3d>=2.10",
 ]

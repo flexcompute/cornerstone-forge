@@ -32,7 +32,7 @@ def component(cell_name: str, technology: pf.Technology | None = None, **kwargs)
     """
     if technology is None:
         technology = pf.config.default_technology
-        if "cornerstone-SOI220P-forge" not in technology.name:
+        if not technology.name.startswith("Cornerstone SOI220P"):
             warnings.warn(
                 f"Current default technology {technology.name} does not seem compatible with the "
                 f"cornerstone-SOI220P-forge component library",

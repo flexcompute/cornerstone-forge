@@ -11,9 +11,8 @@ from .component import (
     oband_component_names,  # List of component names specific to the O-band (1310 nm).
     oband_components,  # Dictionary of O-band component factory functions.
 )
-from .technology import soi220p_pdk, technology_version
+from .technology import soi220p
 
-__version__ = technology_version
 __all__ = [
     "allband_component_names",
     "allband_components",
@@ -24,7 +23,7 @@ __all__ = [
     "components",
     "oband_component_names",
     "oband_components",
-    "soi220p_pdk",
+    "soi220p",
 ]
 
 
@@ -33,7 +32,7 @@ def plot_cross_section(technology=None):
     import photonforge as pf  # noqa: PLC0415
 
     if technology is None:
-        technology = soi220p_pdk()
+        technology = soi220p()
 
     c = pf.Component("test_component", technology=technology)
 
