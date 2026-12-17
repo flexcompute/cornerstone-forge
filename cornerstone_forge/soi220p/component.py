@@ -14,9 +14,6 @@ component_names = tuple(sorted(_component_data))
 # coupling angle of the cell data is defined
 _FIBER_PORT_DEPTH = 0.5
 
-# Extent of the substrate and of the air included in the simulations of the grating couplers
-_GRATING_MARGIN = 1.0
-
 
 def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Component:
     """Load a cell from the SOI220P library.
@@ -75,14 +72,6 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
         kwargs = {"port_symmetries": port_symmetries} if port_symmetries else {}
         if any(data["symmetry"]):
             kwargs["symmetry"] = data["symmetry"]
-        if data["gaussian_ports"]:
-            # Grating couplers: the reflections from the substrate below the BOX and from the top
-            # oxide surface set their coupling efficiency, so the simulation domain includes both
-            z_box = -tech_kwargs.get("box_thickness", 2.0)
-            kwargs["bounds"] = (
-                (None, None, z_box - _GRATING_MARGIN),
-                (None, None, z_tox + _GRATING_MARGIN),
-            )
         c.add_model(pf.Tidy3DModel(**kwargs), "Tidy3D")
 
     port_names = data["s_matrix"]

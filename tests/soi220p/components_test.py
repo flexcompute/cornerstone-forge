@@ -6,6 +6,7 @@ from importlib.resources import files
 import numpy as np
 import photonforge as pf
 import pytest
+import tidy3d as td
 
 from cornerstone_forge import soi220p as pdk
 from cornerstone_forge.soi220p._component_data import _component_data
@@ -209,16 +210,24 @@ def test_fiber_port_positions(cells, name, x):
     assert min(t.bounds()[0][0] for t in teeth) < x < max(t.bounds()[1][0] for t in teeth)
 
 
-@pytest.mark.parametrize("box", [2.0, 3.0])
-def test_grating_model(box):
-    """The grating model uses the TE symmetry about y = 0 and includes the substrate and the air."""
-    tech = pdk.soi220p(box_thickness=box)
+def test_grating_model(tech):
+    """The grating model uses the TE symmetry about y = 0; its absorbing layers keep the media.
+
+    The simulation domain stops at the BOX and at the top oxide surface, and its absorbing layers
+    hold the substrate and the air, whose reflections set the coupling efficiency.
+    """
     c = pdk.component("SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0", technology=tech)
     model = c.models["Tidy3D"]
     assert tuple(model.parametric_kwargs["symmetry"]) == (0, -1, 0)
-    (_, _, z_min), (_, _, z_max) = model.parametric_kwargs["bounds"]
-    assert z_min == pytest.approx(-box - 1.0)
-    assert z_max == pytest.approx(0.22 + 1.0 + 1.0)
+    frequency = pf.C_0 / 1.55
+    sim = model.get_simulations(c, [frequency], sources=["FPvertical_1@0"])["FPvertical_1@0"]
+    (_, _, z_min), (_, _, z_max) = sim.bounds
+    z = sim.grid.boundaries.z
+    grid = td.Grid(boundaries=td.Coords(x=[-40.001, -39.999], y=[-0.001, 0.001], z=z))
+    index = np.sqrt(sim.epsilon_on_grid(grid, freq=frequency).values.squeeze().real)
+    centers = (z[1:] + z[:-1]) / 2
+    assert np.allclose(index[centers < z_min - 0.1], 3.48, atol=0.01)  # Si substrate
+    assert np.allclose(index[centers > z_max + 0.1], 1.0)  # air
 
 
 @pytest.mark.parametrize(
