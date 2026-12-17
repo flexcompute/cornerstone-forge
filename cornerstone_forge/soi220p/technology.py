@@ -85,8 +85,7 @@ def soi220p(
     tox_thickness: pft.PositiveDimension = 1.0,
     heater_fil_thickness: pft.PositiveDimension = 0.22,
     contact_pad_thickness: pft.PositiveDimension = 0.22,
-    sidewall_angle_si: pft.Angle = 5.0,
-    sidewall_angle_tin: pft.Angle = 5.0,
+    sidewall_angle_si: pft.Angle = 0.0,
     sio2: _Media = {"optical": _sio2, "electrical": _sio2_electrical},
     si: _Media = {"optical": _si, "electrical": _si_electrical},
     tin: _Media = _tin,
@@ -107,8 +106,6 @@ def soi220p(
         contact_pad_thickness: Contact pad (Al) thickness.
         sidewall_angle_si: Sidewall angle (in degrees) of the silicon
           layers.
-        sidewall_angle_tin: Sidewall angle (in degrees) of the heater
-          filaments.
         sio2: Oxide medium, for the BOX and the top oxide.
         si: Silicon medium, for the substrate and the waveguides.
         tin: Heater filament medium.
@@ -275,59 +272,72 @@ def soi220p(
     duv_mask = wg_mask * grating
     slab_mask = slab - wg_mask
 
-    z_tox = waveguide_thickness + tox_thickness
+    oxide_levels = [
+        (strip_mask, tox_thickness + waveguide_thickness),
+        (slab_mask, tox_thickness + rib_slab_thickness),
+        (duv_mask, tox_thickness + duv_gratings_thickness),
+    ]
+
+    dilation = 0.5 * heater_fil_thickness
+    heater_levels = [(heater * m**dilation, z + heater_fil_thickness) for m, z in oxide_levels] + [
+        (heater, tox_thickness + heater_fil_thickness)
+    ]
+
+    dilation = 0.5 * contact_pad_thickness
+    contact_levels = [
+        (pad * m**dilation, z + contact_pad_thickness) for m, z in oxide_levels + heater_levels
+    ] + [(pad, tox_thickness + contact_pad_thickness)]
 
     extrusion_specs = [
         pf.ExtrusionSpec(bounds, si, (-pf.Z_INF, 0), name="Substrate", group="Substrate"),
         pf.ExtrusionSpec(bounds, sio2, (-box_thickness, 0), name="BOX", group="Substrate"),
-        pf.ExtrusionSpec(bounds, sio2, (0, z_tox), name="Top oxide", group="BEOL"),
-        pf.ExtrusionSpec(
-            heater,
-            tin,
-            (z_tox, z_tox + heater_fil_thickness),
-            sidewall_angle_tin,
-            name="Heater",
-            group="BEOL",
-        ),
-        *(
-            pf.ExtrusionSpec(
-                mask,
-                al,
-                (z_tox + t, z_tox + t + contact_pad_thickness),
-                name=f"Contact pad over {name}",
-                group="BEOL",
-            )
-            for mask, t, name in (
-                (pad * heater, heater_fil_thickness, "heater"),
-                (pad - heater, 0, "oxide"),
-            )
-        ),
-        pf.ExtrusionSpec(clad_open, air, (0, pf.Z_INF), name="Clad Open", group="BEOL"),
-        pf.ExtrusionSpec(
-            strip_mask,
-            si,
-            (0, waveguide_thickness),
-            sidewall_angle_si,
-            name="Strip",
-            group="Silicon",
-        ),
-        pf.ExtrusionSpec(
-            slab_mask,
-            si,
-            (0, rib_slab_thickness),
-            sidewall_angle_si,
-            name="Rib slab",
-            group="Silicon",
-        ),
-        pf.ExtrusionSpec(
-            duv_mask,
-            si,
-            (0, duv_gratings_thickness),
-            sidewall_angle_si,
-            name="DUV grating",
-            group="Silicon",
-        ),
+        pf.ExtrusionSpec(bounds, sio2, (0, tox_thickness), name="Top oxide", group="BEOL"),
     ]
+
+    extrusion_specs.extend(
+        pf.ExtrusionSpec(mask, al, (tox_thickness, z), name="Contact pad", group="BEOL")
+        for mask, z in contact_levels
+    )
+
+    extrusion_specs.extend(
+        pf.ExtrusionSpec(mask, tin, (tox_thickness, z), name="Heater filament", group="BEOL")
+        for mask, z in heater_levels
+    )
+
+    extrusion_specs.extend(
+        pf.ExtrusionSpec(mask, sio2, (tox_thickness, z), name="Top oxide", group="BEOL")
+        for mask, z in oxide_levels
+    )
+
+    extrusion_specs.extend(
+        [
+            pf.ExtrusionSpec(clad_open, air, (0, pf.Z_INF), name="Clad Open", group="BEOL"),
+            pf.ExtrusionSpec(
+                strip_mask,
+                si,
+                (0, waveguide_thickness),
+                sidewall_angle_si,
+                name="Strip",
+                group="Silicon",
+            ),
+            pf.ExtrusionSpec(
+                slab_mask,
+                si,
+                (0, rib_slab_thickness),
+                sidewall_angle_si,
+                name="Rib slab",
+                group="Silicon",
+            ),
+            pf.ExtrusionSpec(
+                duv_mask,
+                si,
+                (0, duv_gratings_thickness),
+                sidewall_angle_si,
+                name="DUV grating",
+                group="Silicon",
+            ),
+        ]
+    )
 
     z_margin = 0.4
     ports = {

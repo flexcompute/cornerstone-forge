@@ -108,13 +108,32 @@ def test_design_rules(tech, name, min_width, min_spacing):
 
 
 def _extrusions(tech):
-    return {spec.name: spec for spec in tech.extrusion_specs}
+    """The first extrusion of each name."""
+    extrusions = {}
+    for spec in tech.extrusion_specs:
+        extrusions.setdefault(spec.name, spec)
+    return extrusions
+
+
+def _limits(tech, name):
+    """The limits of every extrusion of a name."""
+    specs = [spec for spec in tech.extrusion_specs if spec.name == name]
+    return {tuple(round(z, 9) for z in spec.limits) for spec in specs}
 
 
 def test_extrusions_named_and_grouped(tech):
-    """Every extrusion has a unique name and a group."""
-    names = [spec.name for spec in tech.extrusion_specs]
-    assert all(names) and len(names) == len(set(names))
+    """Every extrusion has a name and a group."""
+    assert {spec.name for spec in tech.extrusion_specs} == {
+        "Substrate",
+        "BOX",
+        "Top oxide",
+        "Heater filament",
+        "Contact pad",
+        "Clad Open",
+        "Strip",
+        "Rib slab",
+        "DUV grating",
+    }
     assert {spec.group for spec in tech.extrusion_specs} == {"Substrate", "BEOL", "Silicon"}
 
 
@@ -136,24 +155,65 @@ _CLAD_OPEN = pf.MaskSpec((22, 0))
 
 
 def test_default_stack(tech):
-    """Nominal thicknesses of the process overview (15 December 2026).
+    """Nominal thicknesses of the process overview (15 December 2026), deposited conformally.
 
-    The top oxide is 1 µm thick above the silicon, as in Cornerstone's stack drawing, and the
-    heaters and contact pads sit on it.
+    As in the process flow of Cornerstone's design guideline (50th call), the 1 µm top oxide
+    follows the silicon below it, the heater filaments follow the oxide, and the contact pads
+    follow the oxide and the heaters.
     """
-    extrusions = _extrusions(tech)
-    expected = {
-        "BOX": (-2.0, 0),
-        "Top oxide": (0, 1.22),
-        "Strip": (0, 0.22),
-        "Rib slab": (0, 0.1),
-        "DUV grating": (0, 0.15),
-        "Heater": (1.22, 1.44),
-        "Contact pad over oxide": (1.22, 1.44),
-        "Contact pad over heater": (1.44, 1.66),
+    assert _limits(tech, "BOX") == {(-2.0, 0)}
+    # Top oxide over the etched areas, the strip, the rib slab and the DUV grating grooves
+    oxide = [
+        (spec.mask_spec, tuple(round(z, 9) for z in spec.limits))
+        for spec in tech.extrusion_specs
+        if spec.name == "Top oxide"
+    ]
+    assert oxide == [
+        (pf.MaskSpec(), (0, 1.0)),
+        (_WG - pf.MaskSpec((6, 0)), (1.0, 1.22)),
+        (pf.MaskSpec((5, 0)) - _WG, (1.0, 1.1)),
+        (_WG * pf.MaskSpec((6, 0)), (1.0, 1.15)),
+    ]
+    # 0.22 µm heaters on each oxide level
+    assert _limits(tech, "Heater filament") == {(1.0, 1.22), (1.0, 1.44), (1.0, 1.32), (1.0, 1.37)}
+    # 0.22 µm contact pads on each oxide level and on the heaters over each of them
+    assert _limits(tech, "Contact pad") == {
+        (1.0, 1.22),
+        (1.0, 1.44),
+        (1.0, 1.32),
+        (1.0, 1.37),
+        (1.0, 1.66),
+        (1.0, 1.54),
+        (1.0, 1.59),
     }
-    for name, limits in expected.items():
-        assert tuple(extrusions[name].limits) == pytest.approx(limits), name
+
+
+def test_stack_order(tech):
+    """Each extrusion overrides those before it, so the layers deposited last come first.
+
+    The oxide steps fill the bottom of the heater and pad extrusions, and the heaters the bottom
+    of the pad extrusions; the cladding opening and the silicon come last.
+    """
+    specs = tech.extrusion_specs
+
+    def indices(name):
+        return [i for i, spec in enumerate(specs) if spec.name == name]
+
+    oxide_steps = [i for i in indices("Top oxide") if specs[i].limits[0] > 0]
+    silicon = [i for i, spec in enumerate(specs) if spec.group == "Silicon"]
+    (opening,) = indices("Clad Open")
+    assert max(indices("Contact pad")) < min(indices("Heater filament"))
+    assert max(indices("Heater filament")) < min(oxide_steps)
+    assert max(oxide_steps) < opening < min(silicon)
+
+
+@pytest.mark.parametrize("angle", [None, 5.0])
+def test_sidewall_angles(angle):
+    """Silicon sidewalls are vertical by default and can be tilted; other layers are vertical."""
+    tech = pdk.soi220p() if angle is None else pdk.soi220p(sidewall_angle_si=angle)
+    for spec in tech.extrusion_specs:
+        expected = angle if angle is not None and spec.group == "Silicon" else 0
+        assert spec.sidewall_angle == pytest.approx(expected), spec.name
 
 
 @pytest.mark.parametrize("box", [2.0, 3.0])
@@ -162,7 +222,7 @@ def test_wafer_covers_the_component(box, tox):
     """Substrate, BOX and top oxide cover the whole component."""
     tech = pdk.soi220p(box_thickness=box, tox_thickness=tox)
     extrusions = _extrusions(tech)
-    expected = {"Substrate": (-pf.Z_INF, 0), "BOX": (-box, 0), "Top oxide": (0, 0.22 + tox)}
+    expected = {"Substrate": (-pf.Z_INF, 0), "BOX": (-box, 0), "Top oxide": (0, tox)}
     for name, limits in expected.items():
         assert extrusions[name].mask_spec == pf.MaskSpec(), name
         assert tuple(extrusions[name].limits) == pytest.approx(limits), name
@@ -176,11 +236,13 @@ def test_cladding_opening(tech):
     assert opening.mask_spec == _CLAD_OPEN
     assert opening.medium == tech.background_medium
     assert tuple(opening.limits) == (0, pf.Z_INF)
-    names = [spec.name for spec in tech.extrusion_specs]
-    for name in ("Top oxide", "Heater", "Contact pad over oxide"):
-        assert names.index(name) < names.index("Clad Open"), name
-    for name in ("Strip", "Rib slab", "DUV grating"):
-        assert names.index(name) > names.index("Clad Open"), name
+    specs = tech.extrusion_specs
+    opening_index = specs.index(opening)
+    for i, spec in enumerate(specs):
+        if spec.group == "Silicon":
+            assert i > opening_index, spec.name
+        elif i != opening_index:
+            assert i < opening_index, spec.name
 
 
 def test_silicon_masks(tech):

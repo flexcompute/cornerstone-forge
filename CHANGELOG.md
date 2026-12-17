@@ -40,11 +40,14 @@ All notable changes to Cornerstone Forge, newest first.
   `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
   1 µm around the silicon. The port modes are unchanged.
 - ⚠️ The SOI220P stack follows Cornerstone's process overview of 15 December 2026: a 2 µm BOX
-  (was 3 µm), a 1 µm top oxide above the silicon, as in Cornerstone's stack drawing (was 2 µm
-  above the BOX), and 0.22 µm heater filaments (was 0.15 µm). The top oxide is flat, and the
-  heaters and contact pads sit on it. Layer
-  descriptions, colors and fill patterns follow Cornerstone's files, and the floorplan layer is
-  `Floorplan` (was `FloorPlan`).
+  (was 3 µm), a 1 µm top oxide (was 2 µm), and 0.22 µm heater filaments (was 0.15 µm). As in the
+  process flow of Cornerstone's design guideline (50th call), the top oxide follows the silicon,
+  the heater filaments follow the oxide, and the contact pads follow the oxide and the heaters.
+  Layer descriptions, colors and fill patterns follow Cornerstone's files, and the floorplan layer
+  is `Floorplan` (was `FloorPlan`).
+- ⚠️ Sidewalls are vertical by default: `sidewall_angle_si` defaults to 0° (was 5°), and
+  `sidewall_angle_tin` is removed, so the heater filaments are always vertical, like the contact
+  pads.
 - ⚠️ The optical port specs use domains on which their mode has converged, from a rewritten
   convergence study, with a margin for technology changes: they extend 0.4 µm below and above the
   silicon core, instead of 0.5 µm vertical domains that clipped the modes. The strip
@@ -63,7 +66,7 @@ All notable changes to Cornerstone Forge, newest first.
   of Quarto. Notebooks live in `docs/notebooks/`, and the SOI220P reference page is an executed
   notebook. The user installation and usage pages are folded into the README, which is the home
   page. Notebook pages link to download the notebook. Release notes are this changelog.
-- The example design notebook needs 4 FDTD simulations (about 6 FlexCredits) instead of about 40
+- The example design notebook needs 4 FDTD simulations (about 14 FlexCredits) instead of about 40
   (up to 94 FlexCredits): the coupler arms use waveguide models and the coupling regions port
   symmetries.
 
