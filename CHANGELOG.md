@@ -33,9 +33,8 @@ All notable changes to Cornerstone Forge, newest first.
   Cornerstone's 6.9° coupling angle), centered where they couple best: 4.35 µm (1550 nm), 3.2 µm
   (1310 nm) or 6.9 µm (apodized focusing grating) into the grating from Cornerstone's ports, which
   mark its edge and lose about 3 dB. The apodized focusing grating has a Tidy3D model, with its
-  TE symmetry about y = 0. The uniform gratings have no
-  Tidy3D model: with their 350 µm taper, a simulation would cost hundreds of FlexCredits. The strip
-  gratings use Cornerstone's data, and the rib gratings have no model.
+  TE symmetry about y = 0. The uniform gratings have no model: with their 350 µm taper, a Tidy3D
+  simulation would cost hundreds of FlexCredits.
 - ⚠️ The stack always includes the silicon substrate, and `soi220p()` no longer takes
   `include_substrate`. The substrate, BOX and top oxide cover the whole component, instead of
   1 µm around the silicon. The port modes are unchanged.
@@ -51,7 +50,7 @@ All notable changes to Cornerstone Forge, newest first.
 - ⚠️ The optical port specs use domains on which their mode has converged, from a rewritten
   convergence study, with a margin for technology changes: they extend 0.4 µm below and above the
   silicon core, instead of 0.5 µm vertical domains that clipped the modes. The strip
-  port specs are single-mode TE, like the rib specs and the S-parameter data of every cell. In ring
+  port specs are single-mode TE, like the rib specs. In ring
   simulations, the clipped ports cost about 4.5 % of power per coupler pass.
 - ⚠️ The component factories and `component()` take `technology` instead of `tech`, as other
   PhotonForge cells do (positional calls are unchanged).
@@ -68,7 +67,9 @@ All notable changes to Cornerstone Forge, newest first.
   page. Notebook pages link to download the notebook. Release notes are this changelog.
 - The example design notebook needs 4 FDTD simulations (about 14 FlexCredits) instead of about 40
   (up to 94 FlexCredits): the coupler arms use waveguide models and the coupling regions port
-  symmetries.
+  symmetries. Its grating couplers are the apodized focusing gratings, whose S matrix the notebook
+  loads from a Touchstone file next to it, simulated with their Tidy3D model by
+  `tools/SOI220P/example_grating_data.py`.
 
 ### Fixed
 
@@ -87,6 +88,11 @@ All notable changes to Cornerstone Forge, newest first.
   placeholder subpackages of the platforms that are not available yet (`SOI220A`, `SOI340`,
   `SOI500`, `SiN200`, `SiN300`, `Si_sus_bias` and `Ge_on_Si`).
 - `notebooks/SOI220P/outputs/optimal_port_specs.json`, the Quarto website and `uv.lock`.
+- ⚠️ The S-parameter data models of the 90° bends, strip crossings and strip grating couplers.
+  Their data came from the previous PDK with no recorded source, and Cornerstone does not publish
+  S parameters for SOI220P: the package only ships data that Cornerstone backs or that is reliably
+  measured (#30). The bends and crossings use their Tidy3D models, and the uniform grating
+  couplers have no model.
 
 ## v0.3.1-alpha (2026-12-04)
 

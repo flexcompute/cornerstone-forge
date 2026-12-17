@@ -98,7 +98,6 @@ Test files follow the `*_test.py` naming convention and are organised by topic:
 |------|--------|
 | `technology_test.py` | Technology, layers, design rules, stack, port specs, LiveViewer discovery |
 | `components_test.py` | Library cells: ports against their data, fiber ports, models, floorplans |
-| `models_test.py` | S-parameter data models against the foundry CSV files |
 | `materials_test.py` | Optical material fits against the foundry refractive-index data |
 | `package_test.py` | `cornerstone_forge.__version__` matches `pyproject.toml` |
 | `simulation_test.py` | Port modes solved in the Tidy3D cloud (opt-in, see below) |

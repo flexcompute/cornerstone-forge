@@ -140,13 +140,14 @@ Each PDK is a subpackage of `cornerstone_forge`, shipped in the same `cornerston
     ├── component.py         ← component(cell_name): any cell of the library
     ├── _component_data.py   ← ports and models of each cell (generated)
     ├── floorplan.py         ← parametric cells, if any
-    └── library/             ← foundry GDS cells and S-parameter data (.npz)
+    └── library/             ← foundry GDS cells
     tools/<platform>/
-    ├── component_converter.py  ← foundry cell data → _component_data.py and library/*.npz
+    ├── component_converter.py  ← foundry cell data → _component_data.py
     ├── medium_converter.py     ← fits the media to the foundry data; prints them for technology.py
     ├── extrusion_profile.py    ← shows plot_cross_section()
+    ├── example_grating_data.py ← simulates the grating S matrix the example design loads (SOI220P)
     ├── material_data/          ← foundry refractive-index data
-    └── cell_data/              ← foundry port descriptions (YAML) and S parameters (CSV)
+    └── cell_data/              ← foundry port descriptions (YAML)
     ```
 
     The subpackage, `<package>`, is the platform name in lower case, as Python packages are

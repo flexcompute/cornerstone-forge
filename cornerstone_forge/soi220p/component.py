@@ -3,7 +3,6 @@
 import warnings
 from importlib.resources import as_file, files
 
-import numpy as np
 import photonforge as pf
 
 from ._component_data import _component_data
@@ -28,9 +27,8 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
         Component with the cell layout, ports and terminals. Fiber ports are
         Gaussian beams in the top oxide, named ``FP<name>``. Electrical
         terminals are the rectangular sections of the contact pads, named
-        ``E<n>``. Passive cells carry a ``"Tidy3D"`` model; those with
-        Cornerstone's S-parameter data also carry a ``"Data"`` model, which
-        is the active one.
+        ``E<n>``. Passive cells carry a ``"Tidy3D"`` model, except the
+        uniform grating couplers, whose simulation would be too large.
     """
     data = _component_data.get(cell_name)
     if data is None:
@@ -73,17 +71,5 @@ def component(cell_name: str, technology: pf.Technology | None = None) -> pf.Com
         if any(data["symmetry"]):
             kwargs["symmetry"] = data["symmetry"]
         c.add_model(pf.Tidy3DModel(**kwargs), "Tidy3D")
-
-    port_names = data["s_matrix"]
-    if port_names is not None:
-        with as_file(library / f"{cell_name}.npz") as path, np.load(path) as npz:
-            f, s = npz["f"], npz["s"]
-        elements = {
-            (f"{port_in}@0", f"{port_out}@0"): s[:, j, i]
-            for i, port_in in enumerate(port_names)
-            for j, port_out in enumerate(port_names)
-            if s[:, j, i].any()
-        }
-        c.add_model(pf.DataModel(s_matrix=pf.SMatrix(f, elements)), "Data")
 
     return c

@@ -66,7 +66,7 @@ include = ["cornerstone_forge*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
-"cornerstone_forge.soi220p" = ["library/*.gds", "library/*.npz"]
+"cornerstone_forge.soi220p" = ["library/*.gds"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

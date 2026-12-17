@@ -12,8 +12,7 @@ Each cell has:
   name)``, with the center in the plane (``component`` sets its height in the top oxide) and the
   input vector tilted by the coupling angle in the oxide;
 - ``port_symmetries``: port symmetries of its Tidy3D model, or ``None`` for no Tidy3D model;
-- ``symmetry``: symmetry of its Tidy3D simulations;
-- ``s_matrix``: the port order of its S-parameter data in ``library/<cell>.npz``, or ``None``.
+- ``symmetry``: symmetry of its Tidy3D simulations.
 """
 
 _component_data = {
@@ -148,7 +147,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "Heater": {
         "ports": [],
@@ -159,7 +157,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_1x2_MMI": {
         "ports": [
@@ -171,7 +168,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_2x2_MMI": {
         "ports": [
@@ -184,7 +180,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_90deg_bend": {
         "ports": [((0, 0), 0, "rib_1310nm_TE", "P1"), ((25, 25), 270, "rib_1310nm_TE", "P2")],
@@ -192,7 +187,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2"],
     },
     "SOI220_1310nm_TE_rib_GC": {
         "ports": [((0, 0), 180, "rib_1310nm_TE", "P1")],
@@ -202,7 +196,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, -1, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_crossing": {
         "ports": [
@@ -215,7 +208,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_rib_waveguide": {
         "ports": [((0, 0), 0, "rib_1310nm_TE", "P1"), ((100, 0), 180, "rib_1310nm_TE", "P2")],
@@ -223,7 +215,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_1x2_MMI": {
         "ports": [
@@ -235,7 +226,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_1x2_Ysplitter": {
         "ports": [
@@ -247,7 +237,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_2x2_MMI": {
         "ports": [
@@ -260,7 +249,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1310nm_TE_strip_90deg_bend": {
         "ports": [((0, 0), 0, "strip_1310nm", "P1"), ((5, 5), 270, "strip_1310nm", "P2")],
@@ -268,7 +256,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2"],
     },
     "SOI220_1310nm_TE_strip_GC": {
         "ports": [((0, 0), 180, "strip_1310nm", "P1")],
@@ -278,7 +265,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, -1, 0),
-        "s_matrix": ["P1", "FPvertical_1"],
     },
     "SOI220_1310nm_TE_strip_crossing": {
         "ports": [
@@ -291,7 +277,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2", "P3", "P4"],
     },
     "SOI220_1310nm_TE_strip_waveguide": {
         "ports": [((0, 0), 0, "strip_1310nm", "P1"), ((100, 0), 180, "strip_1310nm", "P2")],
@@ -299,7 +284,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib2strip_taper": {
         "ports": [((0, 0), 0, "rib_1550nm_TE", "P1"), ((60, 0), 180, "strip_1550nm", "P2")],
@@ -307,7 +291,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_1x2_MMI": {
         "ports": [
@@ -319,7 +302,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_2x2_MMI": {
         "ports": [
@@ -332,7 +314,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_90deg_bend": {
         "ports": [((0, 0), 0, "rib_1550nm_TE", "P1"), ((25, 25), 270, "rib_1550nm_TE", "P2")],
@@ -340,7 +321,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2"],
     },
     "SOI220_1550nm_TE_rib_GC": {
         "ports": [((0, 0), 180, "rib_1550nm_TE", "P1")],
@@ -350,7 +330,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, -1, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_MM2SM_taper": {
         "ports": [((0, 0), 0, "rib_1550nm_MM", "P1"), ((450, 0), 180, "rib_1550nm_TE", "P2")],
@@ -358,7 +337,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_MZI": {
         "ports": [],
@@ -373,7 +351,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_crossing": {
         "ports": [
@@ -386,7 +363,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_rib_waveguide": {
         "ports": [((0, 0), 0, "rib_1550nm_TE", "P1"), ((100, 0), 180, "rib_1550nm_TE", "P2")],
@@ -394,7 +370,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_1x2_MMI": {
         "ports": [
@@ -406,7 +381,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_1x2_Ysplitter": {
         "ports": [
@@ -418,7 +392,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P1", "P3", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_2x2_MMI": {
         "ports": [
@@ -431,7 +404,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3"), ("P3", "P4", "P1", "P2")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_90deg_bend": {
         "ports": [((0, 0), 0, "strip_1550nm", "P1"), ((5, 5), 270, "strip_1550nm", "P2")],
@@ -439,7 +411,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2"],
     },
     "SOI220_1550nm_TE_strip_GC": {
         "ports": [((0, 0), 180, "strip_1550nm", "P1")],
@@ -449,7 +420,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, -1, 0),
-        "s_matrix": ["P1", "FPvertical_1"],
     },
     "SOI220_1550nm_TE_strip_MM2SM_taper": {
         "ports": [((0, 0), 0, "strip_1550nm_MM", "P1"), ((450, 0), 180, "strip_1550nm", "P2")],
@@ -457,7 +427,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_MZI": {
         "ports": [],
@@ -472,7 +441,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_apodized_GC_focusing_v1p0": {
         "ports": [((0, 0), 180, "strip_1550nm", "P1")],
@@ -482,7 +450,6 @@ _component_data = {
         ],
         "port_symmetries": [],
         "symmetry": (0, -1, 0),
-        "s_matrix": None,
     },
     "SOI220_1550nm_TE_strip_crossing": {
         "ports": [
@@ -495,7 +462,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1", "P4", "P3")],
         "symmetry": (0, 0, 0),
-        "s_matrix": ["P1", "P2", "P3", "P4"],
     },
     "SOI220_1550nm_TE_strip_waveguide": {
         "ports": [((0, 0), 0, "strip_1550nm", "P1"), ((100, 0), 180, "strip_1550nm", "P2")],
@@ -503,7 +469,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": [("P2", "P1")],
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated": {
         "ports": [((-3456.39, 0), 180, "strip_1550nm", "P1")],
@@ -511,7 +476,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated_or_GC": {
         "ports": [((-3456.39, 0), 180, "strip_1550nm", "P1")],
@@ -521,7 +485,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Full_LD_DC1550HP01_Integrated_with_GC": {
         "ports": [((-3456.39, 1.57), 180, "strip_1550nm", "P1")],
@@ -531,7 +494,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated": {
         "ports": [((-471.39, 0), 180, "strip_1550nm", "P1")],
@@ -539,7 +501,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated_or_GC": {
         "ports": [((-471.39, 0), 180, "strip_1550nm", "P1")],
@@ -549,7 +510,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_Half_LD_DC1550HP01_Integrated_with_GC": {
         "ports": [((-471.39, 1.57), 180, "strip_1550nm", "P1")],
@@ -559,7 +519,6 @@ _component_data = {
         ],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_PD_FCI300B1_Integrated": {
         "ports": [((537, 0), 180, "strip_1550nm", "P1")],
@@ -567,7 +526,6 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
     "SOI220_PD_FCI300B1_Plain": {
         "ports": [],
@@ -575,6 +533,5 @@ _component_data = {
         "gaussian_ports": [],
         "port_symmetries": None,
         "symmetry": (0, 0, 0),
-        "s_matrix": None,
     },
 }

@@ -44,10 +44,13 @@ def test_component_names():
 
 
 def test_library_files():
-    """Every cell has its GDS file, and the cells with S-parameter data their npz file."""
-    for name, data in _component_data.items():
-        assert (LIBRARY / f"{name}.gds").is_file(), name
-        assert (LIBRARY / f"{name}.npz").is_file() == (data["s_matrix"] is not None), name
+    """The library holds the GDS file of every cell and nothing else.
+
+    No S-parameter data is shipped until Cornerstone backs it (issue #30).
+    """
+    assert {path.name for path in LIBRARY.iterdir() if path.is_file()} == {
+        f"{name}.gds" for name in _component_data
+    }
 
 
 def test_unknown_name_raises(tech):
@@ -256,17 +259,19 @@ def test_apodized_grating(cells, tech):
 
 
 def test_models(cells):
-    """Passive cells have a Tidy3D model, and those with data a Data model, which is active."""
+    """Passive cells have only a Tidy3D model, which is active."""
     for name, c in cells.items():
-        data = _component_data[name]
-        expected = set()
-        if data["port_symmetries"] is not None:
-            expected.add("Tidy3D")
-        if data["s_matrix"] is not None:
-            expected.add("Data")
-        assert set(c.models) == expected, name
-        if expected:
-            assert c.active_model_name == ("Data" if "Data" in expected else "Tidy3D"), name
+        if _component_data[name]["port_symmetries"] is None:
+            assert not c.models, name
+        else:
+            assert set(c.models) == {"Tidy3D"}, name
+            assert c.active_model_name == "Tidy3D", name
+
+
+def test_uniform_gratings_without_model(cells):
+    """The uniform grating couplers have no model: their 3D simulation would be too large."""
+    for name in _names("TE_rib_GC", "TE_strip_GC"):
+        assert not cells[name].models, name
 
 
 def test_cells_without_models(cells):
