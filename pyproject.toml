@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cornerstone-forge"
-version = "0.3.1"
+version = "0.4.0"
 description = "PhotonForge implementation of Cornerstone's silicon photonics PDKs"
 readme = "README.md"
 keywords = ["photonics", "pdk", "silicon photonics", "photonforge", "cornerstone", "soi"]

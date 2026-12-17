@@ -2,7 +2,13 @@
 
 All notable changes to Cornerstone Forge, newest first.
 
-## Unreleased
+## v0.4.0 (2026-12-17)
+
+This release gives Cornerstone Forge the structure of the other PhotonForge PDKs and aligns the
+SOI220P technology with Cornerstone's current PDK, release 1.2.0
+([cornerstone-uos/cornerstone-pdk@8ee990c](https://github.com/cornerstone-uos/cornerstone-pdk/tree/8ee990c/SOI220P)),
+and with the process flow of its design guideline. It is the first release published to PyPI.
+Package version `0.4.0`, technology version `1.2.0`.
 
 ### Added
 
@@ -18,6 +24,8 @@ All notable changes to Cornerstone Forge, newest first.
   PDKs.
 - Monte Carlo random variables for the thickness tolerances of Cornerstone's process overview,
   uniform within each tolerance.
+- The port symmetries of the Tidy3D models are validated in simulation, with
+  `Tidy3DModel.test_port_symmetries` (#2).
 
 ### Changed
 
@@ -93,6 +101,8 @@ All notable changes to Cornerstone Forge, newest first.
   S parameters for SOI220P: the package only ships data that Cornerstone backs or that is reliably
   measured (#30). The bends and crossings use their Tidy3D models, and the uniform grating
   couplers have no model.
+
+**Full Changelog**: https://github.com/flexcompute/cornerstone-forge/compare/v0.3.1-alpha...v0.4.0
 
 ## v0.3.1-alpha (2026-12-04)
 
