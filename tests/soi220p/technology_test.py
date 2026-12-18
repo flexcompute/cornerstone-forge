@@ -207,13 +207,17 @@ def test_stack_order(tech):
     assert max(oxide_steps) < opening < min(silicon)
 
 
-@pytest.mark.parametrize("angle", [None, 5.0])
+@pytest.mark.parametrize("angle", [None, 0.0])
 def test_sidewall_angles(angle):
-    """Silicon sidewalls are vertical by default and can be tilted; other layers are vertical."""
+    """Silicon sidewalls are tilted 6° by default and can be changed; other layers are vertical."""
     tech = pdk.soi220p() if angle is None else pdk.soi220p(sidewall_angle_si=angle)
+    silicon_angle = 6.0 if angle is None else angle
     for spec in tech.extrusion_specs:
-        expected = angle if angle is not None and spec.group == "Silicon" else 0
+        expected = silicon_angle if spec.group == "Silicon" else 0
         assert spec.sidewall_angle == pytest.approx(expected), spec.name
+        if spec.group == "Silicon":
+            # The drawn width is the top width
+            assert spec.reference == "top", spec.name
 
 
 @pytest.mark.parametrize("box", [2.0, 3.0])

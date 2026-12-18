@@ -6,6 +6,9 @@ as documented on 15 December 2026:
 - process overview: https://github.com/cornerstone-uos/cornerstone-pdk/blob/main/SOI220P/process_overview.yaml
 - layers: https://github.com/cornerstone-uos/cornerstone-pdk/blob/main/SOI220P/layers.lyp
 - DRC deck: https://github.com/cornerstone-uos/cornerstone-pdk/blob/main/SOI220P/drc_rules.lydrc
+
+The silicon sidewall angle, about 6° from vertical, is the one Cornerstone reported by email in
+December 2026.
 """
 
 from typing import Literal
@@ -85,7 +88,7 @@ def soi220p(
     tox_thickness: pft.PositiveDimension = 1.0,
     heater_fil_thickness: pft.PositiveDimension = 0.22,
     contact_pad_thickness: pft.PositiveDimension = 0.22,
-    sidewall_angle_si: pft.Angle = 0.0,
+    sidewall_angle_si: pft.Angle = 6.0,
     sio2: _Media = {"optical": _sio2, "electrical": _sio2_electrical},
     si: _Media = {"optical": _si, "electrical": _si_electrical},
     tin: _Media = _tin,
@@ -104,8 +107,9 @@ def soi220p(
           waveguides.
         heater_fil_thickness: Heater filament (TiN) thickness.
         contact_pad_thickness: Contact pad (Al) thickness.
-        sidewall_angle_si: Sidewall angle (in degrees) of the silicon
-          layers.
+        sidewall_angle_si: Sidewall angle (in degrees, from vertical) of
+          the silicon layers. The drawn width is the top width, and the
+          walls widen toward the bottom.
         sio2: Oxide medium, for the BOX and the top oxide.
         si: Silicon medium, for the substrate and the waveguides.
         tin: Heater filament medium.

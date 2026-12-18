@@ -2,6 +2,16 @@
 
 All notable changes to Cornerstone Forge, newest first.
 
+## Unreleased
+
+### Changed
+
+- ⚠️ The silicon sidewalls are tilted 6° from vertical by default (was 0°), as Cornerstone reports
+  for its silicon etches: `sidewall_angle_si` defaults to 6°. The drawn width is the top width, so
+  a 450 nm strip is about 496 nm wide at its bottom. The other layers stay vertical.
+- The example design notebook and the S matrix of its grating coupler are simulated again, with
+  the tilted sidewalls.
+
 ## v0.4.0 (2026-12-17)
 
 This release gives Cornerstone Forge the structure of the other PhotonForge PDKs and aligns the
